@@ -1,3 +1,4 @@
+import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ViewTransition } from "react";
@@ -17,23 +18,47 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#0c0d10", colorScheme: "dark" };
 
+// Clerk needs plain colours, so these repeat the theme tokens in globals.css.
+const clerkAppearance = {
+  variables: {
+    colorBackground: "#131418",
+    colorForeground: "#f3f4f6",
+    colorMuted: "#1b1d22",
+    colorMutedForeground: "#a4a7ae",
+    colorPrimary: "#f6b84d",
+    colorPrimaryForeground: "#1d1505",
+    colorNeutral: "#ffffff",
+    colorInput: "#0c0d10",
+    colorInputForeground: "#f3f4f6",
+    colorRing: "#f6b84d",
+    borderRadius: "0.6rem",
+  },
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <a
-          href="#content"
-          className="fixed top-3 left-3 z-50 -translate-y-20 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:translate-y-0"
+        <ClerkProvider
+          signInUrl="/sign-in"
+          signInFallbackRedirectUrl="/projects"
+          signUpFallbackRedirectUrl="/projects"
+          appearance={clerkAppearance}
         >
-          Skip to content
-        </a>
-        <SiteHeader />
-        <main id="content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
-          <ViewTransition default="none" update="page-fade">
-            {children}
-          </ViewTransition>
-        </main>
-        <SiteFooter />
+          <a
+            href="#content"
+            className="fixed top-3 left-3 z-50 -translate-y-20 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:translate-y-0"
+          >
+            Skip to content
+          </a>
+          <SiteHeader />
+          <main id="content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+            <ViewTransition default="none" update="page-fade">
+              {children}
+            </ViewTransition>
+          </main>
+          <SiteFooter />
+        </ClerkProvider>
       </body>
     </html>
   );

@@ -13,7 +13,7 @@ const socialLinks = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t">
+    <footer className="border-t">
       <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
         <div>
           <Logo />
@@ -47,7 +47,21 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t">
-        <p className="container-page py-6 text-sm text-muted-foreground">© {site.author}</p>
+        <div className="container-page flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-5 text-sm text-muted-foreground">
+          <p>© {site.author}</p>
+          <ul className="flex gap-6">
+            <li className="flex">
+              <Link href="/privacy" className={linkStyle}>
+                Privacy Policy
+              </Link>
+            </li>
+            <li className="flex">
+              <Link href="/terms" className={linkStyle}>
+                Terms and Conditions
+              </Link>
+            </li>
+          </ul>
+        </div>
       </div>
     </footer>
   );

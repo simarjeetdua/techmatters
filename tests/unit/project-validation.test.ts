@@ -23,6 +23,10 @@ describe("project validation", () => {
     expect(setupStepSchema.safeParse({ title: "x", cwd }).success).toBe(false);
   });
 
+  it.each([999, 0, -5000, 1000.5])("rejects a price of %s", (priceInr) => {
+    expect(projectInputSchema.safeParse({ ...base, priceInr }).success).toBe(false);
+  });
+
   it("rejects chained commands", () => {
     expect(setupStepSchema.safeParse({ title: "x", commands: ["npm i && npm run dev"] }).success).toBe(false);
   });

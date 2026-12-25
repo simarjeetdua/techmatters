@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const pages = ["/", "/projects", "/ideas", "/about", "/contact", "/design"];
+const pages = ["/", "/sign-in", "/ideas", "/about", "/contact", "/privacy", "/terms", "/design", "/design/project", "/design/api-project"];
 
 for (const path of pages) {
   test(`${path} loads cleanly, fits 360 px and passes the accessibility scan`, async ({ page, isMobile }) => {
@@ -15,7 +15,7 @@ for (const path of pages) {
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
     expect(response?.headers()["x-powered-by"]).toBeUndefined();
-    await expect(page).toHaveTitle(/DevLaunch/);
+    await expect(page).toHaveTitle(/TechMatters/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
@@ -60,6 +60,10 @@ test("mobile menu works by keyboard, returns focus and closes on navigation", as
   test.skip(!isMobile, "mobile only");
   await page.goto("/");
   const trigger = page.getByRole("button", { name: "Open menu" });
+  // Keys pressed in the moment before React attaches to the button do nothing, so wait for it.
+  await expect
+    .poll(() => trigger.evaluate((button) => Object.keys(button).some((key) => key.startsWith("__reactProps"))))
+    .toBe(true);
   await trigger.focus();
   await page.keyboard.press("Enter");
   const menu = page.getByRole("dialog", { name: "Menu" });
@@ -103,7 +107,9 @@ test("cards below the fold reveal on scroll, but never hide with reduced motion"
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/design");
-  await page.waitForLoadState("networkidle");
+  // The header reacts to scrolling only once the page's JavaScript is running.
+  await page.evaluate(() => window.scrollTo(0, 20));
+  await expect(page.getByRole("banner")).toHaveAttribute("data-scrolled", "true");
   await expect(page.locator('[data-reveal="hidden"]')).toHaveCount(0);
 });
 

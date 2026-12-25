@@ -13,8 +13,8 @@ export default function GlobalError({ retry }: { error: Error; retry: () => void
   return (
     <html lang="en">
       <body style={pageStyle}>
-        <title>DevLaunch could not load</title>
-        <h1>DevLaunch could not load</h1>
+        <title>TechMatters could not load</title>
+        <h1>TechMatters could not load</h1>
         <p>Something failed on our side. Trying again often fixes it.</p>
         <button type="button" onClick={() => retry()} style={{ minHeight: 44, padding: "0 20px", font: "inherit" }}>
           Try again

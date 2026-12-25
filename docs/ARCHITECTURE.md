@@ -1,4 +1,4 @@
-# DevLaunch architecture
+# TechMatters architecture
 
 Status: proposed, Phase 1. Versions and external behaviour were checked on 2026-12-25.
 
@@ -25,11 +25,12 @@ The project folder was empty, so there is nothing to preserve or migrate.
 | Language | **TypeScript 6.0.3**, strict | 7.x is latest, but `eslint-config-next` and `typescript-eslint` require `<6.1` |
 | Styling | Tailwind CSS 4, shadcn/ui | Components are copied in only when used |
 | Animation | Motion 15 | CSS first; Motion only where CSS cannot do it |
-| Forms | React Hook Form, Zod 4 | One schema shared by client and server |
+| Forms | Server Actions, Zod 4 | Validated on the server; no form library needed |
 | Data | MongoDB Atlas, Mongoose 9 | |
 | Auth | Clerk 7 | |
 | Abuse protection | Arcjet 1.17 | Rate limiting, bot detection, shield |
-| Email | Resend 6 | |
+| Email | Gmail (nodemailer) or Resend | Gmail reaches buyers without owning a domain; Resend is called over HTTPS |
+| Payments | Direct UPI, QR drawn by uqr | Free and no gateway; the owner confirms each payment at `/admin/orders` |
 | Images | Vercel Blob, `next/image` | Added to the brief: Vercel's filesystem cannot store uploads |
 | Tests | Vitest, Playwright, `mongodb-memory-server` | |
 
@@ -38,7 +39,8 @@ The project folder was empty, so there is nothing to preserve or migrate.
 ```
 Browser
   |-- public pages ----> Server Components --> services --> Mongoose --> Atlas
-  |-- contact form ----> Route Handler: Arcjet -> size limit -> Zod -> honeypot -> save -> Resend
+  |-- contact form ----> Server Action: honeypot -> Zod -> rate limit -> save -> email (Arcjet joins in Phase 8)
+  |-- /projects -------> proxy.ts (signed in?) -> requireUser() in every page -> services
   |-- access click ----> direct link (vscode:// or GitHub ZIP) + analytics beacon
   |-- /admin ----------> proxy.ts (signed in?) -> requireAdmin() in every page and mutation
 ```
@@ -47,9 +49,11 @@ Rules:
 
 - Only `server/services` touches Mongoose models. Pages and handlers call services.
 - Services return plain typed DTOs, never Mongoose documents.
-- `proxy.ts` is a convenience redirect, not the security boundary. `requireAdmin()` is.
+- `proxy.ts` is a convenience redirect, not the security boundary. `requireUser()` and
+  `requireAdmin()` are.
 - Public pages are cached and tagged. An admin save revalidates the affected tags.
-- Clerk stays out of server-rendered public markup so those pages remain cacheable.
+- The session is never read while rendering public pages, so they stay static. The header shows the
+  account button once Clerk has loaded in the browser.
 
 ## 4. Folder structure
 
@@ -132,8 +136,12 @@ steps instead, each with its own folder and commands. Commands are shown one per
 
 ## 6. Authentication and authorisation
 
-- Browsing, launching, downloading and contacting never require an account.
-- An account adds saved projects.
+- The homepage, ideas, about and contact pages are public. Everything under `/projects` requires an
+  account, by the owner's decision, and is therefore not indexed by search engines.
+- An account later adds saved projects.
+- "Request to buy" is a server action that checks the session, reads the price from MongoDB and sends the
+  request like a contact message. It never charges anyone.
+- A project with a price or with `sourceAvailable: false` never sends its repository address to the browser.
 - Admin status is `publicMetadata.role = "admin"` in Clerk, editable only from Clerk's dashboard or
   secret key. It is checked on the server for every admin page and mutation.
 - The role is not duplicated in MongoDB, which avoids two sources of truth disagreeing.
@@ -189,5 +197,5 @@ version, since it is the more detailed specification. "Suggest a Project" moves 
 | --- | --- |
 | Clerk production requires a domain you own; `*.vercel.app` is not accepted | **A custom domain is needed to launch** |
 | Resend's test sender only delivers to your own account email | Fine for contact alerts in development; verify the domain before launch |
-| `create-next-app` rejects a folder name with capitals as a package name | Scaffold as `devlaunch` in a temporary folder, then move in |
+| `create-next-app` rejects a folder name with capitals as a package name | Scaffold as `techmatters` in a temporary folder, then move in |
 | GitHub's unauthenticated API allows 60 requests an hour | Check repositories on admin save, not on page views |

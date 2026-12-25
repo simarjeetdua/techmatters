@@ -67,7 +67,10 @@ export default function DesignPage() {
                     category: project.category,
                     difficulty: project.difficulty,
                     technologies: project.technologies,
-                    hasLiveDemo: Boolean(project.liveUrl),
+                    priceInr: project.priceInr,
+                    liveUrl: project.liveUrl,
+                    thumbnail: project.screenshots?.[0],
+                    apiPreview: project.apiEndpoints?.slice(0, 4),
                   }}
                 />
               </Reveal>

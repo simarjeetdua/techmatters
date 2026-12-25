@@ -7,7 +7,7 @@ async function main() {
   const { connection } = await connectToDatabase();
   // An Atlas URI without a database name silently writes to "test".
   if (connection.name === "test") {
-    throw new Error('MONGODB_URI has no database name. Add one, for example ".../devlaunch_dev".');
+    throw new Error('MONGODB_URI has no database name. Add one, for example ".../techmatters_dev".');
   }
   console.log(`Seeding database "${connection.name}"`);
   await createIndexes();

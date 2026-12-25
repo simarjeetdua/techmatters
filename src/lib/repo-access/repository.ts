@@ -13,6 +13,10 @@ export const repositorySchema = z.object({
 
 export type Repository = z.infer<typeof repositorySchema>;
 
+export function repositoryUrl({ owner, name }: Pick<Repository, "owner" | "name">): string {
+  return `https://github.com/${owner}/${name}`;
+}
+
 /** Accepts only https://github.com/{owner}/{repo}; returns null for anything else. */
 export function parseGitHubUrl(input: string): Pick<Repository, "owner" | "name"> | null {
   // Matching the raw text avoids URL-parser normalisation hiding "..", "\" or encoded characters.

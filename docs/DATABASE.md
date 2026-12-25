@@ -70,6 +70,15 @@ not stored.
 
 Index: `{ status: 1, createdAt: -1 }`
 
+## orders
+
+`reference` (unique, random), `clerkId`, `slug`, `title`, `priceInr`, `name`, `email`, `note`, `status` (`awaiting-payment`,
+`checking`, `paid`, `completed`), `utr`, `paymentNotFound`, `delivery`, `buyerEmailed`, `history` (event and time of each step),
+`createdAt`.
+
+Title and price are copied when the order is placed. `utr` has a partial unique index, so one UPI payment can pay for one
+order only. A reported `utr` is a claim, not proof: only the owner can set `paid`, and only the buyer can then set `completed`.
+
 ## User
 
 `clerkId` (unique), `savedProjects` (project IDs), timestamps. Created on the first save.

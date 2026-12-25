@@ -1,27 +1,50 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { PageIntro } from "@/components/layout/page-intro";
+import { ContactSection } from "@/components/contact/contact-section";
+import { FeaturedProjects } from "@/components/home/featured-projects";
+import { Hero } from "@/components/home/hero";
+import { HowItWorks } from "@/components/home/how-it-works";
+import { PortfolioIntro } from "@/components/home/portfolio-intro";
+import { Section } from "@/components/home/section";
+import { WhyTechMatters } from "@/components/home/why-tech-matters";
+import { IdeaCallout } from "@/components/ideas/idea-callout";
+import { IdeaExplorer } from "@/components/ideas/idea-explorer";
 import { Button } from "@/components/ui/button";
-import { site } from "@/lib/site";
+import { getProjectIdeas } from "@/server/services/ideas";
+import { getFeaturedProjects } from "@/server/services/projects";
 
-export default function HomePage() {
+export const metadata: Metadata = {
+  title: { absolute: "TechMatters: full-stack projects with source code" },
+  description:
+    "Discover real-world full-stack projects, preview their interfaces, and buy the source code to run in your own editor. No GitHub expertise required.",
+};
+
+export default async function HomePage() {
+  const [{ projects, total }, ideas] = await Promise.all([getFeaturedProjects(), getProjectIdeas()]);
+
   return (
-    <PageIntro
-      title={site.tagline}
-      actions={
-        <>
-          <Button asChild size="lg">
-            <Link href="/projects">Explore Projects</Link>
-          </Button>
-          <Button asChild size="lg" variant="outline">
-            <Link href="/about">About the developer</Link>
-          </Button>
-        </>
-      }
-    >
-      <p>
-        A place to discover real full-stack projects and open their source code in your own editor. The site is under
-        construction.
-      </p>
-    </PageIntro>
+    <>
+      <PortfolioIntro />
+      <FeaturedProjects projects={projects} />
+      <Hero projects={projects} total={total} />
+      <HowItWorks />
+      <WhyTechMatters />
+      {ideas.length > 0 && (
+        <Section
+          id="ideas"
+          title="Not sure what to build?"
+          description="Pick a level or a topic for a project idea, what it should include and what you would learn."
+          action={
+            <Button asChild variant="outline">
+              <Link href="/ideas">See all ideas</Link>
+            </Button>
+          }
+        >
+          <IdeaExplorer ideas={ideas} />
+          <IdeaCallout />
+        </Section>
+      )}
+      <ContactSection />
+    </>
   );
 }

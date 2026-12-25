@@ -1,11 +1,11 @@
 import "server-only";
 import { projectInputSchema, type ProjectInput } from "@/lib/validation/project";
 import { projectIdeaInputSchema, type ProjectIdeaInput } from "@/lib/validation/project-idea";
-import { ContactMessage, Project, ProjectIdea, ProjectStat, RateLimit, User } from "./models";
+import { ContactMessage, Order, Project, ProjectIdea, ProjectStat, RateLimit, User } from "./models";
 
 /** createIndexes only adds; unlike syncIndexes it never drops an index. */
 export async function createIndexes(): Promise<void> {
-  await Promise.all([Project, ProjectIdea, ContactMessage, User, ProjectStat, RateLimit].map((m) => m.createIndexes()));
+  await Promise.all([Project, ProjectIdea, ContactMessage, Order, User, ProjectStat, RateLimit].map((m) => m.createIndexes()));
 }
 
 /** Inserts missing records only, so re-running never overwrites edits made in the admin dashboard. */

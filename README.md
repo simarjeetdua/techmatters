@@ -1,4 +1,4 @@
-# DevLaunch
+# TechMatters
 
 A platform for discovering, previewing and launching full-stack projects without needing to know GitHub.
 
@@ -15,7 +15,7 @@ You need Node.js 22.14 or newer (24 LTS recommended, and required from Phase 8) 
    npm install
    ```
 
-2. Create your environment file, then fill in `MONGODB_URI`:
+2. Create your environment file, then fill in `MONGODB_URI` and the two Clerk keys:
 
    ```powershell
    Copy-Item .env.example .env.local
@@ -40,9 +40,29 @@ If PowerShell refuses to run `npm` because scripts are disabled, use `npm.cmd` i
 1. Create a free cluster and a database user with read and write access.
 2. Under Network Access, allow your current IP address.
 3. Choose Connect, then Drivers, and copy the connection string into `.env.local`.
-4. Add a database name before the `?`, for example `...mongodb.net/devlaunch_dev?...`.
+4. Add a database name before the `?`, for example `...mongodb.net/techmatters_dev?...`.
 
 Special characters in the password must be URL-encoded. Use a separate database for production.
+
+### Emails
+
+Contact messages and orders are always saved first. Emails about them need one of these in `.env.local`:
+
+- **Gmail (free, reaches buyers):** turn on 2-Step Verification, create an app password at
+  myaccount.google.com/apppasswords, then set `GMAIL_USER` and `GMAIL_APP_PASSWORD`.
+- **Resend:** set `RESEND_API_KEY`. Until you verify a domain and set `CONTACT_FROM_EMAIL`, it only delivers to the
+  Resend account's own address, so buyers get no email.
+
+Set `CONTACT_TO_EMAIL` to the address that should receive messages and orders. Gmail is used when both are set.
+
+### UPI payments
+
+Set `UPI_ID` (for example `name@okaxis`) and, if needed, `UPI_NAME`. Buyers pay you directly by QR code or UPI app, with no
+gateway and no fee from this site. Nothing can confirm such a payment automatically, so orders wait at `/admin/orders` until
+you find the money in your own bank or UPI app and confirm it. That page opens only for an account whose verified email is
+`CONTACT_TO_EMAIL`.
+
+Run `npm run seed` once after updating, so the database gets the index that stops one payment paying for two orders.
 
 ## Commands
 

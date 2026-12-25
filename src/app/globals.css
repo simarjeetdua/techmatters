@@ -96,6 +96,270 @@
   background-size: 28px 28px;
 }
 
+/* Decoration animates transform and opacity only, so it never forces layout or repaint. */
+@utility hero-grid {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask-image: radial-gradient(ellipse 75% 70% at 65% 35%, black, transparent);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -28px;
+    background-image:
+      linear-gradient(to right, oklch(1 0 0 / 6%) 1px, transparent 1px),
+      linear-gradient(to bottom, oklch(1 0 0 / 6%) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+}
+
+@keyframes grid-drift {
+  to {
+    transform: translate(28px, 28px);
+  }
+}
+@keyframes float {
+  to {
+    transform: translateY(-9px);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes demo-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-grid::before {
+    animation: grid-drift 9s linear infinite;
+  }
+  .animate-float {
+    animation: float 4s ease-in-out infinite alternate;
+  }
+  .animate-rise {
+    animation: rise 700ms var(--ease-out-soft) backwards;
+  }
+  .demo-progress {
+    animation: demo-progress 5s linear forwards;
+  }
+  .demo-line {
+    animation: rise 420ms var(--ease-out-soft) backwards;
+  }
+}
+[data-paused="true"] .demo-progress {
+  animation-play-state: paused;
+}
+
+/* The portfolio's commit graph. Each lane has one colour, shared by its line, light and commits. */
+.git-graph {
+  [data-lane="main"] {
+    --lane: var(--primary);
+  }
+  [data-lane="backend"] {
+    --lane: oklch(0.72 0.11 235);
+  }
+  [data-lane="cloud"] {
+    --lane: var(--live);
+  }
+  [data-lane="ai"] {
+    --lane: oklch(0.72 0.14 350);
+  }
+  .lane-line {
+    stroke: var(--lane);
+    opacity: 0.45;
+    transition: opacity 250ms;
+  }
+  .lane-node {
+    fill: var(--background);
+    stroke: var(--lane);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: fill 250ms;
+  }
+  .lane-pulse {
+    display: none;
+    stroke: var(--lane);
+    stroke-width: 3;
+    stroke-dasharray: 0.05 0.95;
+  }
+  /* Pointing at a commit lights up its whole branch. */
+  &:has([data-row="main"]:is(:hover, :focus-within)) [data-lane="main"],
+  &:has([data-row="backend"]:is(:hover, :focus-within)) [data-lane="backend"],
+  &:has([data-row="cloud"]:is(:hover, :focus-within)) [data-lane="cloud"],
+  &:has([data-row="ai"]:is(:hover, :focus-within)) [data-lane="ai"] {
+    .lane-line {
+      opacity: 1;
+    }
+    .lane-node {
+      fill: var(--lane);
+    }
+  }
+}
+
+@keyframes name-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes lane-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes lane-travel {
+  from {
+    stroke-dashoffset: 0.05;
+  }
+  to {
+    stroke-dashoffset: -0.95;
+  }
+}
+@keyframes node-pop {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes commit-in {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .name-rise {
+    animation: name-rise 800ms var(--ease-out-soft) backwards;
+  }
+  .commit-row {
+    animation: commit-in 500ms var(--ease-out-soft) backwards;
+  }
+  .git-graph .lane-line {
+    stroke-dasharray: 1;
+    animation: lane-draw 1500ms cubic-bezier(0.45, 0, 0.25, 1) 200ms backwards;
+  }
+  .git-graph .lane-node {
+    animation: node-pop 450ms var(--ease-out-soft) backwards;
+  }
+  .git-graph .lane-pulse {
+    display: block;
+    animation: lane-travel 5s linear 2s infinite backwards;
+  }
+  .git-graph [data-lane="backend"] .lane-pulse {
+    animation-delay: 3.2s;
+  }
+  .git-graph [data-lane="cloud"] .lane-pulse {
+    animation-delay: 4.4s;
+  }
+  .git-graph [data-lane="ai"] .lane-pulse {
+    animation-delay: 5.6s;
+  }
+}
+
+/* A project page opening: the screen tilts up from the desk, then the phone joins it. */
+.stage {
+  perspective: 1600px;
+}
+.stage-screen {
+  transform-origin: 50% 100%;
+}
+@keyframes stage-settle {
+  from {
+    opacity: 0;
+    transform: translateY(70px) rotateX(24deg) scale(0.93);
+  }
+}
+@keyframes phone-in {
+  from {
+    opacity: 0;
+    transform: translate(45%, 22%) rotate(9deg);
+  }
+}
+@keyframes request-pulse {
+  from {
+    transform: translate(var(--pulse-from));
+  }
+  60%,
+  to {
+    transform: translate(var(--pulse-to));
+  }
+}
+@keyframes flow-draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes dot-fill {
+  to {
+    background-color: var(--primary);
+  }
+}
+.request-pulse {
+  --pulse-from: 0, -100%;
+  --pulse-to: 0, 100%;
+}
+@media (min-width: 64rem) {
+  .request-pulse {
+    --pulse-from: -100%, 0;
+    --pulse-to: 100%, 0;
+  }
+}
+.flow-line {
+  transform-origin: top;
+}
+.order-bar {
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage-screen {
+    animation: stage-settle 1100ms var(--ease-out-soft) 180ms backwards;
+  }
+  .order-bar {
+    animation: demo-progress 600ms var(--ease-out-soft) backwards;
+  }
+  .stage-phone {
+    animation: phone-in 900ms var(--ease-out-soft) 850ms backwards;
+  }
+  .route-in {
+    animation: commit-in 500ms var(--ease-out-soft) backwards;
+  }
+  .request-pulse {
+    animation: request-pulse 2.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  }
+  /* The line follows the reader down the page. Browsers without scroll timelines show it complete. */
+  @supports (animation-timeline: view()) {
+    .flow {
+      view-timeline: --flow block;
+    }
+    .flow-line {
+      animation: flow-draw linear both;
+      animation-timeline: --flow;
+      animation-range: cover 25% cover 72%;
+    }
+    .flow-dot {
+      animation: dot-fill linear both;
+      animation-timeline: view();
+      animation-range: cover 35% cover 45%;
+    }
+  }
+}
+
+/* Lines that draw themselves when the surrounding Reveal comes into view. */
+.draw-line {
+  transform-origin: left;
+}
+[data-reveal="hidden"] .draw-line {
+  transform: scaleX(0);
+}
+[data-reveal="shown"] .draw-line {
+  transition: transform 900ms var(--ease-out-soft) calc(var(--reveal-delay, 0ms) * 3);
+}
+
 /* Only elements that start below the fold are ever hidden, and only once JavaScript runs. */
 [data-reveal="hidden"] {
   opacity: 0;

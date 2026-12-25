@@ -3,7 +3,7 @@ import { parseServerEnv } from "@/lib/env/schema";
 
 describe("parseServerEnv", () => {
   it("accepts a valid configuration and applies defaults", () => {
-    const env = parseServerEnv({ MONGODB_URI: "mongodb://localhost/devlaunch", NEXT_PUBLIC_SITE_URL: "" });
+    const env = parseServerEnv({ MONGODB_URI: "mongodb://localhost/techmatters", NEXT_PUBLIC_SITE_URL: "" });
     expect(env.NEXT_PUBLIC_SITE_URL).toBe("http://localhost:3000");
   });
 

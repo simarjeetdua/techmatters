@@ -22,8 +22,10 @@ Two adjustments to the brief's order:
 
 - URL validation and server-side authorisation ship with the features that need them in Phases 6
   and 7. Phase 8 hardens and tests them; they are never temporarily missing.
-- The contact section appears in Phase 4 with an email link. The form replaces it in Phase 9, so no
-  button is ever non-functional.
+- Projects are sold (1,000 rupees minimum), so Phase 6 "Open in VS Code" and "Download ZIP" apply to
+  buyers, not every visitor.
+- The contact form, sign-in for exploring projects and basic project pages were brought forward into
+  Phase 4 at the owner's request.
 
 ## What is needed from you
 
@@ -59,7 +61,9 @@ stay in Git history. For each repository:
 4. Update the deployed app's environment variables.
 5. Remove `.env` from Git, add it to `.gitignore`, and commit an `.env.example`.
 
-DevLaunch would send more people to these repositories, so none of them is published until this is done. ExpenseX is seeded as unpublished.
+TechMatters would send more people to these repositories, so none of their source links is shown until this is done.
+WorkLance and BookFlow CRM are listed with `sourceAvailable: false`, which hides the repository.
+ExpenseX is seeded as unpublished.
 
 ## Candidate launch projects
 
@@ -72,6 +76,7 @@ Based on public repository metadata and `package.json` files. The code has not b
 | AI-FINANCE-MANAGEMENT (ExpenseX) | Next.js, Express, MongoDB, Clerk | No | Rotate credentials, add a README, replace invented statistics such as "50K+ Active Users" |
 | WorkLance | React, Express, MongoDB, JWT | Yes | Rotate credentials |
 | Real-Time-User-Editor | React, Monaco, Yjs, Socket.IO | **Listed URL is dead** | Remove or fix the URL |
+| student-auth-system | Express, MongoDB, JWT | API only | Stop logging tokens; leave the password hash out of the profile update reply |
 | AI-Emotion-Detector-app | Next.js, MongoDB, face-api | Yes | None found |
 | CRM-BOOKING-SYSTEM | React, Express, MongoDB, Razorpay | Yes | Rotate credentials, add a README, remove committed `node_modules` |
 | blog-generator | React, Express, MongoDB | Yes | None found |

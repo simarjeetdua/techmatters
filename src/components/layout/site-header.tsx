@@ -2,11 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
-import { ExternalLink } from "@/components/external-link";
-import { Button } from "@/components/ui/button";
+import { Suspense, useSyncExternalStore } from "react";
+import { AccountControl } from "@/components/account/account-control";
 import { isActivePath, mainNavigation } from "@/lib/navigation";
-import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
@@ -16,8 +14,23 @@ function subscribeToScroll(onChange: () => void) {
   return () => window.removeEventListener("scroll", onChange);
 }
 
+/**
+ * On routes with parameters the address is unknown while prerendering. The fallback is the same
+ * header without a highlighted link, so nothing moves when the address arrives.
+ */
 export function SiteHeader() {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<Header pathname="" />}>
+      <HeaderWithPathname />
+    </Suspense>
+  );
+}
+
+function HeaderWithPathname() {
+  return <Header pathname={usePathname()} />;
+}
+
+function Header({ pathname }: { pathname: string }) {
   // A boolean snapshot, so scrolling re-renders only when the threshold is crossed.
   const scrolled = useSyncExternalStore(
     subscribeToScroll,
@@ -56,12 +69,10 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
-        <div className="hidden justify-self-end lg:block">
-          <Button asChild variant="outline">
-            <ExternalLink href={site.social.github}>GitHub</ExternalLink>
-          </Button>
+        <div className="flex items-center gap-3 justify-self-end">
+          <AccountControl />
+          <MobileMenu pathname={pathname} />
         </div>
-        <MobileMenu pathname={pathname} />
       </div>
     </header>
   );

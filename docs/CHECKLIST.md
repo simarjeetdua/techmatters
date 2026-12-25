@@ -28,27 +28,34 @@ An item is ticked only after it has been tested.
 - [x] 404 and error pages
 
 ## Phase 4: Homepage
-- [ ] Hero with animated product preview
-- [ ] How It Works
-- [ ] Featured projects
-- [ ] Why DevLaunch
-- [ ] Project ideas by category
-- [ ] Developer profile
-- [ ] Contact section
-- [ ] About, Privacy and Terms pages
+- [x] Hero with animated product preview
+- [x] How It Works
+- [x] Featured projects
+- [x] Why TechMatters
+- [x] Project ideas by category
+- [x] Animated portfolio section at the top, full developer profile on About
+- [x] Contact section (links and message form)
+- [x] About, Privacy and Terms pages
 
 ## Phase 5: Marketplace
-- [ ] Project listing and responsive grid
+- [x] Project listing and responsive grid (signed-in visitors only)
 - [ ] Search with suggestions
 - [ ] Technology, difficulty and category filters
 - [ ] Newest and alphabetical sorting
-- [ ] Empty and loading states
-- [ ] Project detail pages
+- [x] Empty and loading states
+- [x] Animated project pages with screenshots, features, walkthrough, architecture and learning points
+- [x] Prices in rupees (minimum 1,000) and orders for signed-in visitors
+- [x] UPI payment by QR code or UPI app, and a page where the owner confirms payments
+- [x] Emails to buyer and owner for each step of an order (needs Gmail or a verified domain)
+- [x] Order tracking: list, progress, dated history and completion by the buyer
+- [ ] A real order placed, paid and confirmed end to end
+- [ ] Online payment (needs a decision and payment provider keys)
 - [ ] Preview Studio: desktop and mobile views, lightbox, zoom, keyboard navigation
 - [ ] Related and recently added projects
 - [ ] Sharing
 
 ## Phase 6: Access engine
+- [ ] Decide how buyers receive the code: projects with a price never show their repository link
 - [ ] Repository URL parser with hostile-input tests
 - [ ] Open in VS Code with fallback help
 - [ ] Download ZIP
@@ -61,7 +68,8 @@ An item is ticked only after it has been tested.
 - [ ] Real clone, ZIP and setup tested on Windows
 
 ## Phase 7: Authentication and admin
-- [ ] Sign up, sign in, Google sign-in
+- [x] Exploring projects requires sign-in, checked on the server
+- [ ] Sign up and sign in tried with a real account, including Google
 - [ ] Account menu and profile
 - [ ] Saved projects dashboard
 - [ ] Server-side admin check on every page and mutation
@@ -81,11 +89,11 @@ An item is ticked only after it has been tested.
 - [ ] Security configuration guide
 
 ## Phase 9: Contact and email
-- [ ] Validated form with honeypot
-- [ ] Message stored before email is sent
-- [ ] Resend notification
-- [ ] Fallback rate limit
-- [ ] Email configuration guide
+- [x] Validated form with honeypot
+- [x] Message stored before email is sent
+- [ ] Resend notification (key added, needs a real delivery test)
+- [x] Fallback rate limit
+- [x] Email configuration guide (README)
 
 ## Phase 10: SEO
 - [ ] Unique metadata and canonical URLs

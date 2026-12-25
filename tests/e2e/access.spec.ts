@@ -1,0 +1,92 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+for (const path of ["/projects", "/projects/prepflow", "/orders", "/orders/TM-ABCDEFGH", "/admin/orders"]) {
+  test(`${path} sends signed-out visitors to sign in and gives nothing away`, async ({ page, request }) => {
+    const direct = await request.get(path, { maxRedirects: 0 });
+    expect(direct.status()).toBeGreaterThanOrEqual(300);
+    expect(direct.status()).toBeLessThan(400);
+    expect(await direct.text()).not.toContain("PrepFlow");
+
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/sign-in/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in to explore the projects");
+    // Clerk's own form, loaded with this project's keys.
+    await expect(page.getByLabel(/email/i).first()).toBeVisible({ timeout: 15_000 });
+  });
+}
+
+test("a forged session does not open project pages", async ({ request }) => {
+  for (const headers of [
+    { cookie: "__session=forged.token.value; __client_uat=1" },
+    { "x-clerk-auth-status": "signed-in", "x-clerk-auth-token": "forged" },
+    { rsc: "1" },
+    { "x-middleware-subrequest": "src/proxy:src/proxy:src/proxy:src/proxy:src/proxy" },
+  ] as Record<string, string>[]) {
+    const response = await request.get("/projects/prepflow", { maxRedirects: 0, headers });
+    expect(await response.text()).not.toContain("learning assistant");
+  }
+});
+
+test("links from the homepage lead to sign in", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "View details of WorkLance" }).click();
+  await expect(page).toHaveURL(/\/sign-in/, { timeout: 15_000 });
+});
+
+test("contact form explains mistakes, keeps what was typed, then sends", async ({ page }) => {
+  await page.goto("/contact");
+  await page.getByLabel("Name").fill("Test Visitor");
+  await page.getByLabel("Email").fill("not-an-email");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(page.getByText("Check the highlighted fields.")).toBeVisible();
+  await expect(page.getByLabel("Email")).toHaveAccessibleDescription("Enter an email address like name@example.com");
+  await expect(page.getByLabel("Name")).toHaveValue("Test Visitor");
+
+  await page.getByLabel("Email").fill("visitor@example.com");
+  await page.getByLabel("Subject").fill("A question");
+  await page.getByLabel("Message", { exact: true }).fill("Can this project run on Windows?");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(page.getByText("Message received")).toBeVisible();
+});
+
+test("project page shows its price, and only signed-in people can order", async ({ page, request }) => {
+  expect(await (await request.get("/design/project")).text()).not.toContain("github.com/simarjeetdua/PrepFlow");
+  await page.goto("/design/project");
+  await expect(page.getByText("₹5,000").first()).toBeVisible();
+  await page.getByRole("link", { name: "Buy this project" }).click();
+  const form = page.getByRole("region", { name: "Buy PrepFlow" });
+  await expect(form).toBeInViewport();
+  await form.getByLabel("Name").fill("Test Buyer");
+  await form.getByLabel("Email").fill("buyer@example.com");
+  await form.getByRole("button", { name: "Continue to payment" }).click();
+  // The preview has no session, so the server must refuse and keep what was typed.
+  await expect(form.getByRole("alert")).not.toBeEmpty();
+  await expect(page).toHaveURL(/\/design\/project/);
+  await expect(form.getByLabel("Name")).toHaveValue("Test Buyer");
+});
+
+test("payment page has a readable QR code and refuses reports without a session", async ({ page }) => {
+  await page.goto("/design/order");
+  await expect(page.getByRole("img", { name: "QR code to pay ₹5,000 to Example Name" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy the UPI ID" })).toBeVisible();
+  await page.getByLabel("12-digit UPI reference").fill("123456789012");
+  await page.getByRole("button", { name: "I have paid" }).click();
+  // The preview has no session, so both forms must refuse, keep what was typed and change nothing.
+  await expect(page.getByLabel("12-digit UPI reference")).toHaveAccessibleDescription(/signed out|not saved/);
+  await expect(page.getByLabel("12-digit UPI reference")).toHaveValue("123456789012");
+
+  await page.getByLabel(/How the buyer gets the code/).first().fill("https://example.com/code.zip");
+  await page.getByRole("button", { name: "Money received, send the code" }).first().click();
+  await expect(page.getByLabel(/How the buyer gets the code/).first()).toHaveAccessibleDescription(/not allowed|not saved/i);
+});
+
+test("order pages have no accessibility problems or sideways scrolling", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const path of ["/design/order", "/design/order/status", "/design/order/paid", "/design/order/closed"]) {
+    await page.goto(path);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map((violation) => violation.id)).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  }
+});

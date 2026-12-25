@@ -1,10 +1,13 @@
 import { z } from "zod";
-import { DIFFICULTIES, PACKAGE_MANAGERS, PROJECT_CATEGORIES, SCREENSHOT_DEVICES } from "@/lib/catalog";
+import { DIFFICULTIES, HTTP_METHODS, MINIMUM_PRICE_INR, PACKAGE_MANAGERS, PROJECT_CATEGORIES, SCREENSHOT_DEVICES } from "@/lib/catalog";
 import { repositorySchema } from "@/lib/repo-access/repository";
 import { httpsUrl, shortText, slugSchema, textList } from "./shared";
 
+// Uploaded images are https; launch images ship with the site under /screenshots.
+const imageUrl = z.union([httpsUrl, z.string().regex(/^\/screenshots\/[\w-]+\.(?:webp|png|jpg)$/)]);
+
 export const screenshotSchema = z.object({
-  url: httpsUrl,
+  url: imageUrl,
   alt: shortText(200),
   caption: z.string().trim().max(300).optional(),
   width: z.number().int().positive(),
@@ -38,12 +41,28 @@ export const environmentVariableSchema = z.object({
   file: shortText(100),
 });
 
+export const walkthroughStepSchema = z.object({ title: shortText(80), text: shortText(400) });
+
+export const apiEndpointSchema = z.object({
+  method: z.enum(HTTP_METHODS),
+  path: z.string().regex(/^\/[\w/:.-]*$/, "Must start with /").max(120),
+  text: shortText(160),
+  signedIn: z.boolean().default(false),
+});
+
 export const projectInputSchema = z.object({
   title: shortText(100),
   slug: slugSchema,
   shortDescription: shortText(200),
   fullDescription: shortText(20_000),
+  /** What a developer can learn from the code. */
   objectives: textList(12),
+  /** How the main feature works, in order. */
+  walkthrough: z.array(walkthroughStepSchema).max(8).default([]),
+  /** For APIs, which have no screens to show. */
+  apiEndpoints: z.array(apiEndpointSchema).max(40).default([]),
+  /** A project with a price is for sale, so its repository link is never sent to the browser. */
+  priceInr: z.number().int().min(MINIMUM_PRICE_INR).optional(),
   category: z.enum(PROJECT_CATEGORIES),
   difficulty: z.enum(DIFFICULTIES),
   technologies: z.array(slugSchema).min(1).max(30),
@@ -54,6 +73,8 @@ export const projectInputSchema = z.object({
   architecture: z.string().max(5000).optional(),
   screenshots: z.array(screenshotSchema).max(20).default([]),
   repo: repositorySchema,
+  /** Off hides every link to the repository, for example while leaked credentials are being removed. */
+  sourceAvailable: z.boolean().default(true),
   liveUrl: httpsUrl.optional(),
   prerequisites: textList(12),
   setupSteps: z.array(setupStepSchema).max(15).default([]),

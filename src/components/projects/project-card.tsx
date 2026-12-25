@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { categoryLabels, difficultyLabels, technologyLabel } from "@/lib/labels";
+import { categoryLabels, difficultyLabels, priceLabel, technologyLabel } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import type { ProjectSummary } from "@/types/project";
 import { ProjectCover } from "./project-cover";
@@ -11,13 +11,13 @@ const cardStyle = "flex h-full flex-col overflow-hidden rounded-xl border bg-car
 
 interface ProjectCardProps {
   project: ProjectSummary;
-  /** Defaults to the project's own page. */
+  /** Makes the whole card a link. */
   href?: string;
   /** Extra controls, such as the launch button. */
   actions?: React.ReactNode;
 }
 
-export function ProjectCard({ project, href = `/projects/${project.slug}`, actions }: ProjectCardProps) {
+export function ProjectCard({ project, href, actions }: ProjectCardProps) {
   const hiddenCount = project.technologies.length - VISIBLE_TECHNOLOGIES;
 
   return (
@@ -33,19 +33,26 @@ export function ProjectCard({ project, href = `/projects/${project.slug}`, actio
           <span>
             {categoryLabels[project.category]}, {difficultyLabels[project.difficulty].toLowerCase()}
           </span>
-          {project.hasLiveDemo && (
+          {project.liveUrl && (
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-live" />
               Live demo
             </span>
           )}
         </div>
-        <h3 className="mt-3 text-lg font-semibold tracking-tight">
-          {/* The stretched link makes the whole card clickable with a single tab stop. */}
-          <Link href={href} className="after:absolute after:inset-0 after:rounded-xl">
-            {project.title}
-          </Link>
-        </h3>
+        <div className="mt-3 flex items-baseline justify-between gap-4">
+          <h3 className="text-lg font-semibold tracking-tight">
+          {href ? (
+            // Stretched over the card, so all of it is clickable with a single tab stop.
+            <Link href={href} className="after:absolute after:inset-0 after:rounded-xl">
+              {project.title}
+            </Link>
+          ) : (
+            project.title
+          )}
+          </h3>
+          {project.priceInr && <p className="font-medium text-primary tabular-nums">{priceLabel(project.priceInr)}</p>}
+        </div>
         <p className="mt-2 text-sm leading-6 text-pretty text-muted-foreground">{project.shortDescription}</p>
         <ul aria-label="Technologies" className="mt-auto flex flex-wrap gap-1.5 pt-5">
           {project.technologies.slice(0, VISIBLE_TECHNOLOGIES).map((technology) => (
@@ -61,7 +68,7 @@ export function ProjectCard({ project, href = `/projects/${project.slug}`, actio
             </li>
           )}
         </ul>
-        {actions && <div className="relative z-10 mt-5 flex gap-2">{actions}</div>}
+        {actions && <div className="relative z-10 mt-5 flex flex-wrap gap-2">{actions}</div>}
       </div>
     </article>
   );

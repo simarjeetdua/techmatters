@@ -1,6 +1,6 @@
 import "server-only";
 import { model, models, Schema, type Model, type Types } from "mongoose";
-import { DIFFICULTIES, PACKAGE_MANAGERS, PROJECT_CATEGORIES, SCREENSHOT_DEVICES } from "@/lib/catalog";
+import { DIFFICULTIES, HTTP_METHODS, PACKAGE_MANAGERS, PROJECT_CATEGORIES, SCREENSHOT_DEVICES } from "@/lib/catalog";
 import type { ProjectData } from "@/lib/validation/project";
 
 export interface ProjectRecord extends Omit<ProjectData, "repo"> {
@@ -46,6 +46,21 @@ const environmentVariable = new Schema(
   { _id: false },
 );
 
+const walkthroughStep = new Schema(
+  { title: { type: String, required: true }, text: { type: String, required: true } },
+  { _id: false },
+);
+
+const apiEndpoint = new Schema(
+  {
+    method: { type: String, enum: HTTP_METHODS, required: true },
+    path: { type: String, required: true },
+    text: { type: String, required: true },
+    signedIn: { type: Boolean, default: false },
+  },
+  { _id: false },
+);
+
 const projectSchema = new Schema<ProjectRecord>(
   {
     title: { type: String, required: true, maxlength: 100 },
@@ -53,6 +68,9 @@ const projectSchema = new Schema<ProjectRecord>(
     shortDescription: { type: String, required: true, maxlength: 200 },
     fullDescription: { type: String, required: true },
     objectives: [String],
+    walkthrough: [walkthroughStep],
+    apiEndpoints: [apiEndpoint],
+    priceInr: Number,
     category: { type: String, enum: PROJECT_CATEGORIES, required: true },
     difficulty: { type: String, enum: DIFFICULTIES, required: true },
     technologies: [String],
@@ -68,6 +86,7 @@ const projectSchema = new Schema<ProjectRecord>(
       branch: { type: String, default: "main" },
       verifiedAt: Date,
     },
+    sourceAvailable: { type: Boolean, default: true },
     liveUrl: String,
     prerequisites: [String],
     setupSteps: [setupStep],
