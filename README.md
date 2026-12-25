@@ -1,9 +1,24 @@
 # TechMatters
 
-A platform for discovering, previewing and launching full-stack projects without needing to know GitHub.
+A storefront for real full-stack projects. Visitors explore how each project works, buy its source code by UPI, and track
+the order until the code arrives.
 
-Built with Next.js, TypeScript, Tailwind CSS and MongoDB. Development is phased; see the
-[roadmap](docs/ROADMAP.md) and [checklist](docs/CHECKLIST.md).
+![TechMatters homepage](docs/homepage.webp)
+
+## Features
+
+- **Project pages** with screenshots, a step-by-step explanation, architecture, setup instructions and the price
+- **UPI payment** by QR code or any UPI app, paid directly to the owner with no gateway
+- **Order tracking** with a dated history, from order placed to completed
+- **Owner page** at `/admin/orders` to confirm payments and deliver the code
+- **Emails** to the buyer and the owner at each step
+- **Sign-in** with Clerk: the homepage is public, and exploring projects needs a free account
+- **Project ideas** to browse, and a contact form
+- Animations that respect reduced-motion settings, and automated accessibility checks
+
+## Built with
+
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, MongoDB with Mongoose, Clerk, Zod, Vitest and Playwright.
 
 ## Local development (Windows)
 
@@ -64,6 +79,16 @@ you find the money in your own bank or UPI app and confirm it. That page opens o
 
 Run `npm run seed` once after updating, so the database gets the index that stops one payment paying for two orders.
 
+## Deployment (Vercel)
+
+1. Import the GitHub repository in Vercel. Every push to `main` then deploys by itself.
+2. Add every variable from `.env.example` that you use, marking keys and passwords as sensitive. Set
+   `NEXT_PUBLIC_SITE_URL` to the public address, because links in emails use it.
+3. In MongoDB Atlas, allow connections from Vercel under Network Access.
+4. Run `npm run seed` once against the production database.
+
+Clerk's `pk_test_` keys work for a trial but have usage limits. Production keys need a domain you own.
+
 ## Commands
 
 | Command | Purpose |
@@ -78,7 +103,24 @@ Run `npm run seed` once after updating, so the database gets the index that stop
 
 Component previews are at http://localhost:3000/design while `npm run dev` is running.
 
+## Project layout
+
+| Folder | Contents |
+| --- | --- |
+| `src/app` | Pages and server actions |
+| `src/components` | Interface, grouped by feature |
+| `src/server` | Database models, services and access checks; never sent to the browser |
+| `src/lib` | Shared validation, labels and helpers |
+| `scripts` | Starter data and the test server |
+| `tests` | Unit, database and browser tests |
+
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Database](docs/DATABASE.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Checklist](docs/CHECKLIST.md)
+
+## Licence
+
+Private. All rights reserved by Simarjeet Singh Dua.
