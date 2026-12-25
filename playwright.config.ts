@@ -6,6 +6,8 @@ const channel = process.platform === "win32" ? "msedge" : undefined;
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  fullyParallel: true,
+  workers: 4,
   forbidOnly: !!process.env.CI,
   reporter: "list",
   use: { baseURL: `http://localhost:${port}`, channel },
@@ -13,6 +15,12 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"], channel } },
     { name: "mobile", use: { ...devices["Pixel 7"], channel } },
   ],
-  // Tests the production build: run "npm run build" first.
-  webServer: { command: `npm run start -- --port ${port}`, url: `http://localhost:${port}`, reuseExistingServer: false },
+  // Builds first, so the tests always cover the current code, with component previews included.
+  webServer: {
+    command: `npm run build && npm run start -- --port ${port}`,
+    url: `http://localhost:${port}`,
+    env: { DESIGN_PREVIEW: "1" },
+    reuseExistingServer: false,
+    timeout: 180_000,
+  },
 });

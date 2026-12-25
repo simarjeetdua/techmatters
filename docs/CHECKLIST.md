@@ -20,12 +20,12 @@ An item is ticked only after it has been tested.
 - [x] Local development guide
 
 ## Phase 3: Design system
-- [ ] Colour, type, spacing and motion tokens
-- [ ] Navbar with scroll effect and mobile menu
-- [ ] Footer
-- [ ] Buttons, cards, badges, dialogs, skeletons
-- [ ] Reduced-motion support and visible focus styles
-- [ ] 404 and error pages
+- [x] Colour, type, spacing and motion tokens
+- [x] Navbar with scroll effect and mobile menu
+- [x] Footer
+- [x] Buttons, cards, badges, dialogs, skeletons
+- [x] Reduced-motion support and visible focus styles
+- [x] 404 and error pages
 
 ## Phase 4: Homepage
 - [ ] Hero with animated product preview

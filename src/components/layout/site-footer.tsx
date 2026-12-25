@@ -1,0 +1,54 @@
+import Link from "next/link";
+import { ExternalLink } from "@/components/external-link";
+import { mainNavigation } from "@/lib/navigation";
+import { site } from "@/lib/site";
+import { Logo } from "./logo";
+
+const linkStyle = "rounded-sm py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground";
+const socialLinks = [
+  { label: "GitHub", href: site.social.github },
+  { label: "LinkedIn", href: site.social.linkedin },
+  { label: "Instagram", href: site.social.instagram },
+];
+
+export function SiteFooter() {
+  return (
+    <footer className="mt-24 border-t">
+      <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
+        <div>
+          <Logo />
+          <p className="mt-4 max-w-xs text-sm leading-6 text-muted-foreground">
+            Real full-stack projects you can preview, open in your editor and build on.
+          </p>
+        </div>
+        <nav aria-label="Footer">
+          <h2 className="text-sm font-medium">Navigate</h2>
+          <ul className="mt-3">
+            {mainNavigation.map((item) => (
+              <li key={item.href} className="flex">
+                <Link href={item.href} className={linkStyle}>
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div>
+          <h2 className="text-sm font-medium">Connect</h2>
+          <ul className="mt-3">
+            {socialLinks.map((item) => (
+              <li key={item.href} className="flex">
+                <ExternalLink href={item.href} className={linkStyle}>
+                  {item.label}
+                </ExternalLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div className="border-t">
+        <p className="container-page py-6 text-sm text-muted-foreground">© {site.author}</p>
+      </div>
+    </footer>
+  );
+}

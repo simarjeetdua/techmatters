@@ -53,8 +53,10 @@ Special characters in the password must be URL-encoded. Use a separate database 
 | `npm run typecheck`, `npm run lint` | Static checks |
 | `npm run test:unit` | Fast tests, no services needed |
 | `npm run test:integration` | Database tests on a temporary local MongoDB |
-| `npm run test:e2e` | Browser tests against the production build; run `npm run build` first |
+| `npm run test:e2e` | Builds the site, then runs browser and accessibility tests |
 | `npm run seed` | Add starter projects and ideas |
+
+Component previews are at http://localhost:3000/design while `npm run dev` is running.
 
 ## Documentation
 
