@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
-import { ProjectCard, ProjectCardSkeleton } from "@/components/projects/project-card";
+import { ProjectCard } from "@/components/projects/project-card";
 import { Button } from "@/components/ui/button";
-import { requireUser } from "@/server/auth";
 import { getPublishedProjects } from "@/server/services/projects";
 
-// Search engines cannot sign in, so there is nothing here for them to index.
-export const metadata: Metadata = { title: "Explore Projects", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Buy full-stack and AI projects with source code",
+  description:
+    "Compare complete React, Next.js, Node.js, MongoDB and AI projects. See the screens, features and price of each one, then buy the full source code by UPI.",
+};
 
 const gridStyle = "mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3";
 
@@ -17,25 +18,16 @@ export default function ProjectsPage() {
     <div className="container-page py-16 sm:py-24">
       <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Explore projects</h1>
       <p className="mt-5 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
-        Open a project to see its screenshots, features and architecture.
+        Open a project to see its screens, features and price. You need an account only to buy.
       </p>
-      <Suspense
-        fallback={
-          <div className={gridStyle}>
-            {[0, 1, 2].map((key) => (
-              <ProjectCardSkeleton key={key} />
-            ))}
-          </div>
-        }
-      >
-        <ProjectGrid />
-      </Suspense>
+      {/* The cards use third-level headings. */}
+      <h2 className="sr-only">All projects</h2>
+      <ProjectGrid />
     </div>
   );
 }
 
 async function ProjectGrid() {
-  await requireUser();
   const projects = await getPublishedProjects();
   if (projects.length === 0)
     return (

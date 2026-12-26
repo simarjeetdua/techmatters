@@ -40,7 +40,8 @@ The project folder was empty, so there is nothing to preserve or migrate.
 Browser
   |-- public pages ----> Server Components --> services --> Mongoose --> Atlas
   |-- contact form ----> Server Action: honeypot -> Zod -> rate limit -> save -> email (Arcjet joins in Phase 8)
-  |-- /projects -------> proxy.ts (signed in?) -> requireUser() in every page -> services
+  |-- /projects/x ----> prerendered and public, like the other public pages
+  |-- /projects/x/buy, /inside -> proxy.ts (signed in?) -> requireUser() in the page -> services
   |-- access click ----> direct link (vscode:// or GitHub ZIP) + analytics beacon
   |-- /admin ----------> proxy.ts (signed in?) -> requireAdmin() in every page and mutation
 ```
@@ -136,8 +137,9 @@ steps instead, each with its own folder and commands. Commands are shown one per
 
 ## 6. Authentication and authorisation
 
-- The homepage, ideas, about and contact pages are public. Everything under `/projects` requires an
-  account, by the owner's decision, and is therefore not indexed by search engines.
+- The homepage, project pages (summary, screens and price), ideas, about and contact pages are public.
+  `/projects/[slug]/buy` and `/projects/[slug]/inside` (architecture and setup) require an account.
+- Public pages never run Clerk's proxy, so they stay static and crawlers are not redirected.
 - An account later adds saved projects.
 - "Request to buy" is a server action that checks the session, reads the price from MongoDB and sends the
   request like a contact message. It never charges anyone.

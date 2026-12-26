@@ -6,12 +6,12 @@ const questions = [
   {
     question: "Where can I buy full-stack projects with source code?",
     answer:
-      "Here. Pick a React, Next.js, Node.js, MongoDB or AI project, look at its screens and architecture, and place an order from its page. You buy directly from the developer who sells it.",
+      "Here. Pick a React, Next.js, Node.js, MongoDB or AI project, look at its screens and features, and place an order from its page. You buy directly from the developer who sells it.",
   },
   {
     question: "What do I get when I buy a project?",
     answer:
-      "The source code, plus the setup steps on the project page: what to install, the commands to run and the environment variables to fill in. You run it on your own computer, in VS Code or any other editor.",
+      "The source code, plus the setup steps, which are here on the site: what to install, the commands to run and the environment variables to fill in. You run it on your own computer, in VS Code or any other editor.",
   },
   {
     question: "How do I pay, and when does the code arrive?",
@@ -21,7 +21,7 @@ const questions = [
   {
     question: "Can I look at a project before paying?",
     answer:
-      "Yes. A free account opens the screenshots, features, architecture and setup steps, and some projects have a live demo. Placing an order does not commit you to pay.",
+      "Yes. Screens, features and prices are open to everyone, and some projects have a live demo. A free account also opens the architecture and setup steps. Placing an order does not commit you to pay.",
   },
   {
     question: "Can I use a project in my own work or ask for changes?",

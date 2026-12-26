@@ -7,11 +7,15 @@ import { Button } from "@/components/ui/button";
 import { categoryLabels, difficultyLabels, priceLabel, technologyLabel } from "@/lib/labels";
 import type { ProjectDetails } from "@/types/project";
 import { ApiConsole } from "./api-console";
-import { PurchaseForm } from "./purchase-form";
+
+/** Whether the signed-in page has anything to show. */
+const hasInside = (project: ProjectDetails) =>
+  project.walkthrough.length > 0 || project.architecture.length > 0 || project.setupSteps.length > 0;
 
 const headingStyle = "text-3xl font-semibold tracking-tight text-balance sm:text-4xl";
 
-export function ProjectDetailsView({ project }: { project: ProjectDetails }) {
+/** The public page. The walkthrough, architecture and setup steps are on the signed-in page, see ProjectInside. */
+export function ProjectOverview({ project }: { project: ProjectDetails }) {
   const cover = project.screenshots.find((screenshot) => screenshot.device === "desktop");
   const phone = project.screenshots.find((screenshot) => screenshot.device === "mobile");
   const more = project.screenshots.filter((screenshot) => screenshot !== cover && screenshot !== phone);
@@ -37,10 +41,8 @@ export function ProjectDetailsView({ project }: { project: ProjectDetails }) {
         </div>
       </section>
 
-      {project.walkthrough.length > 0 && <Walkthrough steps={project.walkthrough} />}
-
       {more.length > 0 && (
-        <section aria-label="More screenshots" className="container-page grid gap-6 pt-16 sm:pt-24">
+        <section aria-label="More screenshots" className="container-page grid gap-6 pb-16 sm:pb-24">
           {more.map((screenshot) => (
             <Reveal key={screenshot.url}>
               <Image
@@ -55,8 +57,6 @@ export function ProjectDetailsView({ project }: { project: ProjectDetails }) {
           ))}
         </section>
       )}
-
-      {project.architecture.length > 0 && <Architecture layers={project.architecture} />}
 
       {project.objectives.length > 0 && (
         <section className="container-page grid gap-10 pb-16 sm:pb-24 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
@@ -73,8 +73,7 @@ export function ProjectDetailsView({ project }: { project: ProjectDetails }) {
         </section>
       )}
 
-      {project.setupSteps.length > 0 && <Setup project={project} />}
-      {project.priceInr && <Purchase project={project} priceInr={project.priceInr} />}
+      <NextSteps project={project} />
     </article>
   );
 }
@@ -114,7 +113,7 @@ function Opening({ project, cover, phone }: OpeningProps) {
             <div className="mt-5 flex flex-wrap gap-3">
               {project.priceInr && (
                 <Button asChild size="lg">
-                  <a href="#buy">Buy this project</a>
+                  <Link href={`/projects/${project.slug}/buy`}>Buy this project</Link>
                 </Button>
               )}
               {project.liveUrl && (
@@ -184,135 +183,39 @@ function Opening({ project, cover, phone }: OpeningProps) {
   );
 }
 
-function Walkthrough({ steps }: { steps: ProjectDetails["walkthrough"] }) {
+/** Both links lead to pages that need an account, and say so before the visitor clicks. */
+function NextSteps({ project }: { project: ProjectDetails }) {
+  const inside = hasInside(project);
+  if (!inside && !project.priceInr) return null;
   return (
-    <section aria-labelledby="walkthrough-title" className="border-y bg-card/40">
-      <div className="container-page grid gap-10 py-16 sm:py-24 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <h2 id="walkthrough-title" className={headingStyle}>
-            How it works inside
-          </h2>
-        </div>
-        <ol className="flow relative">
-          <span aria-hidden="true" className="absolute top-3 bottom-3 left-[0.6875rem] w-0.5 bg-border">
-            <span className="flow-line block size-full bg-primary" />
-          </span>
-          {steps.map((step) => (
-            <li key={step.title} className="relative pb-12 pl-12 last:pb-0">
-              <span
-                aria-hidden="true"
-                className="flow-dot absolute top-1 left-0 size-6 rounded-full border-2 border-primary bg-background"
-              />
-              <Reveal>
-                <h3 className="text-xl font-medium tracking-tight">{step.title}</h3>
-                <p className="mt-2 max-w-xl leading-7 text-pretty text-muted-foreground">{step.text}</p>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
-function Architecture({ layers }: { layers: ProjectDetails["architecture"] }) {
-  return (
-    <section className="container-page py-16 sm:py-24">
-      <h2 className={headingStyle}>Architecture</h2>
-      <ol className="mt-10 grid gap-10 lg:auto-cols-fr lg:grid-flow-col">
-        {layers.map(({ layer, text }, index) => (
-          <li key={layer} className="relative rounded-xl border bg-card p-6 sm:p-7">
-            {/* A request travelling to the next layer: down on small screens, across on large ones. */}
-            {index < layers.length - 1 && (
-              <span
-                aria-hidden="true"
-                className="absolute top-full left-10 h-10 w-px overflow-hidden bg-border lg:top-1/2 lg:left-full lg:h-px lg:w-10"
-              >
-                <span
-                  className="request-pulse block size-full bg-primary"
-                  style={{ animationDelay: `${index * 700}ms` }}
-                />
-              </span>
-            )}
-            <h3 className="text-lg font-medium">{layer}</h3>
-            <p className="mt-2 leading-7 text-pretty text-muted-foreground">{text}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-function Setup({ project }: { project: ProjectDetails }) {
-  return (
-    <section className="border-t">
-      <div className="container-page grid gap-10 py-16 sm:py-24 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
-        <div>
-          <h2 className={headingStyle}>{project.priceInr ? "Set it up once you have the code" : "Set it up"}</h2>
-          <p className="mt-5 leading-7 text-muted-foreground">You need:</p>
-          <ul className="mt-2 list-disc space-y-1 pl-5 leading-7 text-muted-foreground">
-            {project.prerequisites.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </div>
-        <div className="min-w-0">
-          <ol className="space-y-5">
-            {project.setupSteps.map((step) => (
-              <li key={step.title} className="rounded-xl border bg-card p-6">
-                <h3 className="font-medium">{step.title}</h3>
-                {step.note && <p className="mt-2 leading-7 text-muted-foreground">{step.note}</p>}
-                <pre
-                  tabIndex={0}
-                  aria-label={`Commands: ${step.title}`}
-                  className="mt-4 overflow-x-auto rounded-lg bg-background p-4 font-mono text-sm leading-7"
-                >
-                  {[...(step.cwd === "." ? [] : [`cd ${step.cwd}`]), ...step.commands].join("\n")}
-                </pre>
-              </li>
-            ))}
-          </ol>
-          {project.environmentVariables.length > 0 && (
-            <>
-              <h3 className="mt-10 font-medium">Environment variables</h3>
-              <dl className="mt-4 divide-y border-y">
-                {project.environmentVariables.map((variable) => (
-                  <div key={`${variable.file}:${variable.name}`} className="grid gap-1 py-4 sm:grid-cols-[1fr_1.5fr] sm:gap-6">
-                    <dt className="font-mono text-sm break-all">{variable.name}</dt>
-                    <dd className="text-sm leading-6 text-muted-foreground">
-                      {variable.description}. {variable.required ? "Required" : "Optional"}, in {variable.file}.
-                      {variable.example && <> Example: {variable.example}</>}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Purchase({ project, priceInr }: { project: ProjectDetails; priceInr: number }) {
-  return (
-    <section id="buy" aria-labelledby="buy-title" className="border-t bg-card/40">
-      <div className="container-page grid gap-12 py-16 sm:py-24 lg:grid-cols-2 lg:gap-20">
-        <div>
-          <h2 id="buy-title" className={headingStyle}>
-            Buy {project.title}
-          </h2>
-          <p className="mt-6 text-6xl font-semibold tracking-tight text-primary tabular-nums sm:text-7xl">
-            {priceLabel(priceInr)}
-          </p>
-          <p className="mt-6 max-w-md text-lg leading-8 text-pretty text-muted-foreground">
-            Pay with any UPI app, such as PhonePe, Google Pay or Paytm. The source code is sent to your email once the payment
-            is confirmed.
-          </p>
-        </div>
-        <div className="rounded-xl border bg-card p-6 sm:p-8">
-          <PurchaseForm slug={project.slug} />
-        </div>
+    <section aria-label="Next steps" className="border-t bg-card/40">
+      <div className="container-page grid gap-12 py-16 sm:py-24 lg:auto-cols-fr lg:grid-flow-col lg:gap-20">
+        {project.priceInr && (
+          <div className="flex flex-col items-start">
+            <h2 className={headingStyle}>Buy {project.title}</h2>
+            <p className="mt-6 text-6xl font-semibold tracking-tight text-primary tabular-nums sm:text-7xl">
+              {priceLabel(project.priceInr)}
+            </p>
+            <p className="mt-6 max-w-md text-lg leading-8 text-pretty text-muted-foreground">
+              Sign in with a free account, then pay with any UPI app. The source code is sent to your email once the payment is
+              confirmed.
+            </p>
+            <Button asChild size="lg" className="mt-7">
+              <Link href={`/projects/${project.slug}/buy`}>Buy for {priceLabel(project.priceInr)}</Link>
+            </Button>
+          </div>
+        )}
+        {inside && (
+          <div className="flex flex-col items-start">
+            <h2 className={headingStyle}>See how it is built</h2>
+            <p className="mt-6 max-w-md text-lg leading-8 text-pretty text-muted-foreground">
+              A free account opens the architecture, a walkthrough of how it works, and every setup step.
+            </p>
+            <Button asChild size="lg" variant="outline" className="mt-7">
+              <Link href={`/projects/${project.slug}/inside`}>See inside {project.title}</Link>
+            </Button>
+          </div>
+        )}
       </div>
     </section>
   );

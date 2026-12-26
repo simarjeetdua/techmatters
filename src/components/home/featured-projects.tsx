@@ -13,7 +13,7 @@ export function FeaturedProjects({ projects }: { projects: ProjectSummary[] }) {
     <Section
       id="featured"
       title="Featured projects"
-      description="See the screenshots, features and architecture of each one. Exploring needs a free account, and any project can be bought."
+      description="See the screens, features and price of each one. You need a free account only to buy, or to see how a project is built."
       action={
         <Button asChild variant="outline">
           <Link href="/projects">See all projects</Link>

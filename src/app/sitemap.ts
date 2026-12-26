@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/site";
+import { getPublishedProjects } from "@/server/services/projects";
 
-// Only pages that open without signing in. Project pages need an account, so search engines cannot read them.
-const publicPages = ["/", "/ideas", "/about", "/contact", "/privacy", "/terms"];
+// Only pages that open without signing in.
+const publicPages = ["/", "/projects", "/ideas", "/about", "/contact", "/privacy", "/terms"];
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return publicPages.map((path) => ({ url: new URL(path, siteUrl).href }));
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const projects = await getPublishedProjects();
+  return [...publicPages, ...projects.map(({ slug }) => `/projects/${slug}`)].map((path) => ({ url: new URL(path, siteUrl).href }));
 }

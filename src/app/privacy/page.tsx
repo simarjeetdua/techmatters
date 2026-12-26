@@ -11,13 +11,13 @@ export const metadata: Metadata = {
 const sections = [
   {
     heading: "Browsing without an account",
-    body: <p>The homepage, project ideas, about and contact pages are open to everyone. The site does not run analytics.</p>,
+    body: <p>The homepage, projects, project ideas, about and contact pages are open to everyone. The site does not run analytics.</p>,
   },
   {
     heading: "Your account",
     body: (
       <p>
-        Exploring projects needs a free account. Clerk provides sign-in for this site: it stores your email address and
+        Buying a project, or seeing how it is built, needs a free account. Clerk provides sign-in for this site: it stores your email address and
         the details you give when you sign up, and uses cookies to keep you signed in. You can delete your account from
         your profile menu if that option is shown, or ask on the contact page.
       </p>
@@ -72,5 +72,5 @@ const sections = [
 ];
 
 export default function PrivacyPage() {
-  return <LegalPage title="Privacy Policy" updated="25 December 2026" sections={sections} />;
+  return <LegalPage title="Privacy Policy" updated="26 December 2026" sections={sections} />;
 }

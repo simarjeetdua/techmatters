@@ -69,7 +69,7 @@ An item is ticked only after it has been tested.
 - [ ] Real clone, ZIP and setup tested on Windows
 
 ## Phase 7: Authentication and admin
-- [x] Exploring projects requires sign-in, checked on the server
+- [x] Project pages are public; buying and the inside details require sign-in, checked on the server
 - [ ] Sign up and sign in tried with a real account, including Google
 - [ ] Account menu and profile
 - [ ] Saved projects dashboard

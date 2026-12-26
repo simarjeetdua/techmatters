@@ -23,8 +23,8 @@ test("admin screens are accessible, and their forms refuse anyone who is not the
 });
 
 for (const path of [
-  "/projects",
-  "/projects/prepflow",
+  "/projects/prepflow/buy",
+  "/projects/prepflow/inside",
   "/orders",
   "/orders/TM-ABCDEFGH",
   "/admin",
@@ -41,28 +41,42 @@ for (const path of [
 
     await page.goto(path);
     await expect(page).toHaveURL(/\/sign-in/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in to explore the projects");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in to TechMatters");
     // Clerk's own form, loaded with this project's keys.
     await expect(page.getByLabel(/email/i).first()).toBeVisible({ timeout: 15_000 });
   });
 }
 
-test("a forged session does not open project pages", async ({ request }) => {
+test("a forged session does not open the signed-in project pages", async ({ request }) => {
   for (const headers of [
     { cookie: "__session=forged.token.value; __client_uat=1" },
     { "x-clerk-auth-status": "signed-in", "x-clerk-auth-token": "forged" },
     { rsc: "1" },
     { "x-middleware-subrequest": "src/proxy:src/proxy:src/proxy:src/proxy:src/proxy" },
   ] as Record<string, string>[]) {
-    const response = await request.get("/projects/prepflow", { maxRedirects: 0, headers });
-    expect(await response.text()).not.toContain("learning assistant");
+    for (const [path, secret] of [["inside", "How it works inside"], ["buy", "Continue to payment"]]) {
+      const response = await request.get(`/projects/prepflow/${path}`, { maxRedirects: 0, headers });
+      expect(await response.text()).not.toContain(secret);
+    }
   }
 });
 
-test("links from the homepage lead to sign in", async ({ page }) => {
+test("a visitor sees a project and its price without an account, and signs in to buy", async ({ page, request }) => {
+  const response = await request.get("/projects/prepflow", { maxRedirects: 0 });
+  expect(response.status()).toBe(200);
+  const html = await response.text();
+  expect(html).toContain("₹5,000");
+  // The signed-in details, and the private repository's address, must not be in the public page's data either.
+  for (const secret of ["github.com/simarjeetdua/PrepFlow", "npm install", "MONGODB_URI", "How it works inside"])
+    expect(html).not.toContain(secret);
+  expect((await request.get(`/projects/none-${Date.now()}`)).status()).toBe(404);
+
   await page.goto("/");
-  await page.getByRole("link", { name: "View details of WorkLance" }).click();
-  await expect(page).toHaveURL(/\/sign-in/, { timeout: 15_000 });
+  await page.getByRole("link", { name: "View details of PrepFlow" }).click();
+  await expect(page).toHaveURL(/\/projects\/prepflow$/);
+  await expect(page.getByRole("heading", { level: 1, name: "PrepFlow" })).toBeVisible();
+  await page.getByRole("link", { name: "Buy this project" }).click();
+  await expect(page).toHaveURL(/\/sign-in\?.*prepflow.*buy/, { timeout: 15_000 });
 });
 
 test("contact form explains mistakes, keeps what was typed, then sends", async ({ page }) => {
@@ -81,19 +95,16 @@ test("contact form explains mistakes, keeps what was typed, then sends", async (
   await expect(page.getByText("Message received")).toBeVisible();
 });
 
-test("project page shows its price, and only signed-in people can order", async ({ page, request }) => {
-  expect(await (await request.get("/design/project")).text()).not.toContain("github.com/simarjeetdua/PrepFlow");
-  await page.goto("/design/project");
+test("order form refuses anyone who is not signed in", async ({ page }) => {
+  await page.goto("/design/project/buy");
   await expect(page.getByText("₹5,000").first()).toBeVisible();
-  await page.getByRole("link", { name: "Buy this project" }).click();
   const form = page.getByRole("region", { name: "Buy PrepFlow" });
-  await expect(form).toBeInViewport();
   await form.getByLabel("Name").fill("Test Buyer");
   await form.getByLabel("Email").fill("buyer@example.com");
   await form.getByRole("button", { name: "Continue to payment" }).click();
   // The preview has no session, so the server must refuse and keep what was typed.
   await expect(form.getByRole("alert")).not.toBeEmpty();
-  await expect(page).toHaveURL(/\/design\/project/);
+  await expect(page).toHaveURL(/\/design\/project\/buy/);
   await expect(form.getByLabel("Name")).toHaveValue("Test Buyer");
 });
 
