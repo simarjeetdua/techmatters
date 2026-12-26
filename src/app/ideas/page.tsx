@@ -6,7 +6,7 @@ import { ideaCategoryLabels } from "@/lib/labels";
 import { getProjectIdeas } from "@/server/services/ideas";
 
 export const metadata: Metadata = {
-  title: "Project ideas for every level",
+  title: "Full-stack project ideas for every level",
   description:
     "Project ideas for beginner to advanced developers, with suggested technologies, key features and what you will learn from each.",
 };

@@ -371,6 +371,100 @@
     translate 600ms var(--ease-out-soft) var(--reveal-delay, 0ms);
 }
 
+/* Service drawings. They are complete without JavaScript, and draw themselves when revealed. */
+.service-diagram {
+  .service-shape {
+    stroke: color-mix(in oklch, var(--foreground) 55%, transparent);
+    transition: stroke 400ms;
+  }
+  .service-wire {
+    stroke: var(--tone);
+    opacity: 0.4;
+  }
+  .service-light {
+    display: none;
+    stroke: var(--tone);
+    stroke-width: 3;
+    stroke-dasharray: 0.12 0.88;
+    stroke-dashoffset: 0.12;
+  }
+}
+.group\/service:hover .service-shape {
+  stroke: var(--tone);
+}
+@keyframes service-travel {
+  60%,
+  to {
+    stroke-dashoffset: -0.88;
+  }
+}
+
+/* A thin line under the header that fills as the page is read. */
+.reading-progress {
+  display: none;
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: var(--primary);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .service[data-reveal] {
+    .service-shape,
+    .service-wire {
+      stroke-dasharray: 1;
+    }
+  }
+  .service[data-reveal="hidden"] {
+    .service-shape,
+    .service-wire {
+      stroke-dashoffset: 1;
+    }
+  }
+  .service[data-reveal="shown"] {
+    .service-shape,
+    .service-wire {
+      stroke-dashoffset: 0;
+      transition:
+        stroke-dashoffset 1400ms cubic-bezier(0.45, 0, 0.25, 1) calc(150ms + var(--reveal-delay, 0ms)),
+        stroke 400ms;
+    }
+  }
+  /* Also when the page opens at the services, where nothing is hidden first. */
+  .service:not([data-reveal="hidden"]) {
+    .service-light {
+      display: block;
+      animation: service-travel 2.6s cubic-bezier(0.45, 0, 0.25, 1) infinite backwards;
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .reading-progress {
+      display: block;
+      animation: demo-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  /* Answers slide open where the browser can animate to an automatic height. */
+  @supports (interpolate-size: allow-keywords) {
+    .question {
+      interpolate-size: allow-keywords;
+      &::details-content {
+        height: 0;
+        overflow: clip;
+        transition:
+          height 320ms var(--ease-out-soft),
+          content-visibility 320ms allow-discrete;
+      }
+      &[open]::details-content {
+        height: auto;
+      }
+    }
+  }
+}
+
 ::view-transition-old(.page-fade),
 ::view-transition-new(.page-fade) {
   animation-duration: 180ms;

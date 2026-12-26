@@ -10,7 +10,9 @@ the order until the code arrives.
 - **Project pages** with screenshots, a step-by-step explanation, architecture, setup instructions and the price
 - **UPI payment** by QR code or any UPI app, paid directly to the owner with no gateway
 - **Order tracking** with a dated history, from order placed to completed
-- **Owner page** at `/admin/orders` to confirm payments and deliver the code
+- **Admin area** at `/admin` for the owner, and for people only the owner can approve: confirm payments and deliver code, read contact messages, and change
+  each project's price and visibility
+- **Services** section, a sitemap, structured data and link previews for search engines
 - **Emails** to the buyer and the owner at each step
 - **Sign-in** with Clerk: the homepage is public, and exploring projects needs a free account
 - **Project ideas** to browse, and a contact form

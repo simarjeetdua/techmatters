@@ -34,6 +34,7 @@ An item is ticked only after it has been tested.
 - [x] Why TechMatters
 - [x] Project ideas by category
 - [x] Animated portfolio section at the top, full developer profile on About
+- [x] Services with drawings that animate on scroll
 - [x] Contact section (links and message form)
 - [x] About, Privacy and Terms pages
 
@@ -72,11 +73,13 @@ An item is ticked only after it has been tested.
 - [ ] Sign up and sign in tried with a real account, including Google
 - [ ] Account menu and profile
 - [ ] Saved projects dashboard
-- [ ] Server-side admin check on every page and mutation
-- [ ] Project create, edit, delete, publish and feature
+- [x] Server-side admin check on every page and mutation
+- [x] Project prices, publishing and featuring
+- [ ] Project create, edit text and delete
 - [ ] Screenshot upload and ordering
 - [ ] Project ideas management
-- [ ] Contact message inbox
+- [x] Contact message inbox
+- [x] Admins approved and removed by the owner only
 - [ ] Analytics view
 
 ## Phase 8: Security
@@ -96,10 +99,10 @@ An item is ticked only after it has been tested.
 - [x] Email configuration guide (README)
 
 ## Phase 10: SEO
-- [ ] Unique metadata and canonical URLs
-- [ ] Open Graph and Twitter images
-- [ ] Structured data
-- [ ] Sitemap and robots.txt
+- [x] Unique metadata and canonical URLs
+- [x] Open Graph and Twitter images
+- [x] Structured data
+- [x] Sitemap and robots.txt
 - [ ] Resources section with real guides
 - [ ] Search Console verification tag and guide
 - [ ] GA4 with consent
@@ -116,6 +119,6 @@ An item is ticked only after it has been tested.
 - [ ] Atlas production database
 - [ ] Custom domain
 - [ ] Clerk and Resend production setup
-- [ ] Vercel production deployment
+- [x] Vercel production deployment
 - [ ] Search Console submission
 - [ ] Deployment guide

@@ -1,5 +1,6 @@
 export const mainNavigation = [
   { label: "Home", href: "/" },
+  { label: "Services", href: "/#services" },
   { label: "Explore Projects", href: "/projects" },
   { label: "Project Ideas", href: "/ideas" },
   { label: "About", href: "/about" },

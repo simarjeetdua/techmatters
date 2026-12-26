@@ -1,3 +1,4 @@
+export { Admin } from "./admin";
 export { ContactMessage } from "./contact-message";
 export { Order } from "./order";
 export { Project } from "./project";

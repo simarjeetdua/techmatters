@@ -8,14 +8,14 @@ const ROW = 84;
 const lanes = { main: 16, backend: 40, cloud: 64, ai: 88 } as const;
 type Lane = keyof typeof lanes;
 
-// Newest first, like git log. Every entry is real work described on the portfolio or in a repository.
+// Drawn like git log. Every entry is real work described on the portfolio or in a repository.
 const history: { lane: Lane; title: string; detail: string; href?: string }[] = [
-  { lane: "main", title: "Available for opportunities", detail: "Read the full portfolio", href: site.social.portfolio },
+  { lane: "main", title: "Available for new projects", detail: "Read the full portfolio", href: site.social.portfolio },
   { lane: "main", title: "WorkLance", detail: "Freelance marketplace with escrow flow", href: "/projects/worklance" },
   { lane: "cloud", title: "Real-Time User Editor", detail: "Deployed on AWS with Docker and ECS", href: "/projects/real-time-user-editor" },
   { lane: "ai", title: "PrepFlow", detail: "AI tutor built with LangChain", href: "/projects/prepflow" },
   { lane: "backend", title: "BookFlow CRM", detail: "Bookings with Razorpay payments", href: "/projects/bookflow-crm" },
-  { lane: "main", title: "B.Tech Computer Science", detail: "SVVV, class of 2027" },
+  { lane: "main", title: "Student Auth System", detail: "Secure login API with Node.js", href: "/projects/student-auth-system" },
 ];
 
 const height = history.length * ROW;
@@ -99,7 +99,7 @@ export function PortfolioIntro() {
                 </g>
               ))}
             </svg>
-            <ol aria-label="Selected work, newest first">
+            <ol aria-label="Selected work">
               {history.map((entry, index) => (
                 <li
                   key={entry.title}

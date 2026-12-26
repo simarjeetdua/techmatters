@@ -8,9 +8,11 @@ test("shows every section, with published projects from the database only", asyn
   for (const name of [
     "Explore. Suggest. Buy.",
     "Featured projects",
+    "What we can build for you",
     "From finding a project to running it",
     "Why TechMatters?",
     "Not sure what to build?",
+    "Questions before you buy",
     "Let's talk about your project",
   ])
     await expect(page.getByRole("heading", { level: 2, name })).toBeAttached();
@@ -83,6 +85,17 @@ test("idea categories switch by mouse and arrow keys", async ({ page }) => {
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Cloud and DevOps" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("heading", { name: "Automated Deployment Pipeline" })).toBeVisible();
+});
+
+test("the Services link opens the services from any page", async ({ page, isMobile }) => {
+  await page.goto("/about");
+  if (isMobile) await page.getByRole("button", { name: /menu/i }).click();
+  await page.getByRole("navigation", { name: isMobile ? "Mobile" : "Main" }).getByRole("link", { name: "Services" }).click();
+  await expect(page).toHaveURL(/\/#services$/);
+  const services = page.getByRole("region", { name: "What we can build for you" });
+  await expect(services.getByRole("heading", { level: 2 })).toBeInViewport();
+  await expect(services.getByRole("heading", { level: 3 })).toHaveCount(6);
+  await expect(services.getByRole("heading", { name: "LLM and AI integration" })).toBeAttached();
 });
 
 test("ideas page lists every idea", async ({ page }) => {

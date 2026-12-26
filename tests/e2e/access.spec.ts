@@ -1,7 +1,38 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-for (const path of ["/projects", "/projects/prepflow", "/orders", "/orders/TM-ABCDEFGH", "/admin/orders"]) {
+test("admin screens are accessible, and their forms refuse anyone who is not the owner", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/design/admin");
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((violation) => violation.id)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+
+  await page.getByLabel("Price in rupees").first().fill("1");
+  await page.getByRole("button", { name: "Save PrepFlow" }).click();
+  // The first action after a server start also loads the sign-in and database code.
+  await expect(page.getByText(/^(Not allowed|That was not saved)/).first()).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Mark as done: A project for a clinic" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: /Not allowed|not saved/ })).toBeVisible();
+
+  await page.getByLabel("Email address of the new admin").fill("intruder@example.com");
+  await page.getByRole("button", { name: "Approve admin" }).click();
+  await expect(page.getByLabel("Email address of the new admin")).toHaveAccessibleDescription(/Not allowed|not saved/);
+  await page.getByRole("button", { name: "Remove helper@example.com" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: /Not allowed|not saved/ })).toHaveCount(2);
+});
+
+for (const path of [
+  "/projects",
+  "/projects/prepflow",
+  "/orders",
+  "/orders/TM-ABCDEFGH",
+  "/admin",
+  "/admin/orders",
+  "/admin/messages",
+  "/admin/projects",
+  "/admin/team",
+]) {
   test(`${path} sends signed-out visitors to sign in and gives nothing away`, async ({ page, request }) => {
     const direct = await request.get(path, { maxRedirects: 0 });
     expect(direct.status()).toBeGreaterThanOrEqual(300);

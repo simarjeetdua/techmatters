@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { OrderPage } from "@/components/orders/order-page";
 import { Skeleton } from "@/components/ui/skeleton";
 import { orderReferenceSchema } from "@/lib/validation/purchase";
-import { isOwner, requireUser } from "@/server/auth";
+import { isAdmin, requireUser } from "@/server/auth";
 import { findOrder, paymentDetails } from "@/server/services/orders";
 
 export const metadata: Metadata = { title: "Your order", robots: { index: false } };
@@ -32,7 +32,7 @@ async function OrderContent({ params }: { params: Promise<{ reference: string }>
   if (!orderReferenceSchema.safeParse(reference).success) notFound();
   // The database driver reads the clock, which Next allows only after this.
   await io();
-  const [order, owner] = await Promise.all([findOrder(reference, userId), isOwner()]);
+  const [order, owner] = await Promise.all([findOrder(reference, userId), isAdmin()]);
   if (!order) notFound();
   return <OrderPage order={order} payment={paymentDetails()} owner={owner} />;
 }

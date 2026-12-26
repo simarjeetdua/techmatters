@@ -4,16 +4,22 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { ViewTransition } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { site } from "@/lib/site";
+import { site, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(siteUrl),
   title: { default: site.name, template: `%s | ${site.name}` },
   description: site.description,
+  // "./" means the page being viewed, so every page names its own preferred address.
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", siteName: site.name, locale: "en_IN", url: "./" },
+  twitter: { card: "summary_large_image" },
+  // Proves ownership to Google Search Console. It is public, and removing it ends the verification.
+  verification: { google: "yXNgImyqO5cvGwb_79v3X402GPhVrM-6OQe87Kzu9-0" },
 };
 
 export const viewport: Viewport = { themeColor: "#0c0d10", colorScheme: "dark" };

@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { deliverySchema, orderReferenceSchema } from "@/lib/validation/purchase";
-import { isOwner } from "@/server/auth";
+import { isAdmin } from "@/server/auth";
 import { confirmPayment, rejectPayment } from "@/server/services/orders";
 
 export interface ReviewState {
@@ -15,7 +15,7 @@ export async function reviewPayment(reference: string, _previous: ReviewState, f
   const entered = form.get("delivery");
   const value = typeof entered === "string" ? entered : "";
   try {
-    if (!(await isOwner()) || !orderReferenceSchema.safeParse(reference).success) return { error: "Not allowed." };
+    if (!(await isAdmin()) || !orderReferenceSchema.safeParse(reference).success) return { error: "Not allowed." };
     if (form.get("decision") === "not-found") {
       if (!(await rejectPayment(reference))) return { error: "This order is not waiting for a check." };
     } else {

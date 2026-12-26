@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { OrderList } from "@/components/orders/order-list";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { isOwner, requireUser } from "@/server/auth";
+import { isAdmin, requireUser } from "@/server/auth";
 import { findOrders } from "@/server/services/orders";
 
 export const metadata: Metadata = { title: "Your orders", robots: { index: false } };
@@ -26,12 +26,12 @@ async function Orders() {
   const { userId } = await requireUser();
   // The database driver reads the clock, which Next allows only after this.
   await io();
-  const [orders, owner] = await Promise.all([findOrders(userId), isOwner()]);
+  const [orders, owner] = await Promise.all([findOrders(userId), isAdmin()]);
   return (
     <>
       {owner && (
         <Button asChild variant="outline" className="mt-6">
-          <Link href="/admin/orders">Check buyers&apos; payments</Link>
+          <Link href="/admin">Open the admin area</Link>
         </Button>
       )}
       <OrderList orders={orders} />

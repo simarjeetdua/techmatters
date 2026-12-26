@@ -46,6 +46,7 @@ function Header({ pathname }: { pathname: string }) {
         scrolled && "border-border bg-background/85 backdrop-blur-md",
       )}
     >
+      <span aria-hidden="true" className="reading-progress" />
       <div className="container-page flex h-16 items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <div className="flex">
           <Logo />
