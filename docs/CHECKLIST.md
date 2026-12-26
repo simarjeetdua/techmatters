@@ -33,7 +33,7 @@ An item is ticked only after it has been tested.
 - [x] Featured projects
 - [x] Why TechMatters
 - [x] Project ideas by category
-- [x] Animated portfolio section at the top, full developer profile on About
+- [x] Opening statement with a moving wall of project screens, full developer profile on About
 - [x] Services with drawings that animate on scroll
 - [x] Contact section (links and message form)
 - [x] About, Privacy and Terms pages

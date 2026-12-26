@@ -87,6 +87,15 @@ test("idea categories switch by mouse and arrow keys", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Automated Deployment Pipeline" })).toBeVisible();
 });
 
+test("the moving project screens can be paused", async ({ page }) => {
+  await page.goto("/");
+  const state = () => page.locator(".wall-column").first().evaluate((column) => getComputedStyle(column).animationPlayState);
+  expect(await state()).toBe("running");
+  await page.getByRole("button", { name: "Pause the moving screens" }).click();
+  await expect(page.getByRole("button", { name: "Play the moving screens" })).toBeVisible();
+  expect(await state()).toBe("paused");
+});
+
 test("the Services link opens the services from any page", async ({ page, isMobile }) => {
   await page.goto("/about");
   if (isMobile) await page.getByRole("button", { name: /menu/i }).click();
