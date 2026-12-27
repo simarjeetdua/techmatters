@@ -48,7 +48,12 @@ export function SiteFooter() {
       </div>
       <div className="border-t">
         <div className="container-page flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-5 text-sm text-muted-foreground">
-          <p>© {site.author}</p>
+          <p>
+            {site.name} is built by{" "}
+            <Link href="/about" className="rounded-sm text-foreground underline underline-offset-4">
+              {site.author}
+            </Link>
+          </p>
           <ul className="flex gap-6">
             <li className="flex">
               <Link href="/privacy" className={linkStyle}>

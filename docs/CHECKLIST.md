@@ -101,7 +101,7 @@ An item is ticked only after it has been tested.
 ## Phase 10: SEO
 - [x] Unique metadata and canonical URLs
 - [x] Open Graph and Twitter images
-- [x] Structured data
+- [x] Structured data, naming the founder the same way on every page
 - [x] Sitemap and robots.txt
 - [ ] Resources section with real guides
 - [ ] Search Console verification tag and guide

@@ -11,25 +11,16 @@ import { Services } from "@/components/home/services";
 import { WhyTechMatters } from "@/components/home/why-tech-matters";
 import { IdeaCallout } from "@/components/ideas/idea-callout";
 import { IdeaExplorer } from "@/components/ideas/idea-explorer";
+import { JsonLd } from "@/components/json-ld";
 import { Button } from "@/components/ui/button";
-import { site, siteUrl } from "@/lib/site";
+import { homeData } from "@/lib/structured-data";
 import { getProjectIdeas } from "@/server/services/ideas";
 import { getFeaturedProjects } from "@/server/services/projects";
 
 export const metadata: Metadata = {
-  title: { absolute: "TechMatters: buy full-stack projects with source code" },
+  title: { absolute: "TechMatters by Simarjeet Singh Dua: full-stack projects" },
   description:
-    "Buy real full-stack projects with complete source code: React, Next.js, Node.js, MongoDB and AI. See how each one is built, pay by UPI and get setup steps.",
-};
-
-// Tells search engines the site's name and who runs it.
-const structuredData = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: site.name,
-  url: new URL("/", siteUrl).href,
-  description: site.description,
-  publisher: { "@type": "Person", name: site.author, sameAs: Object.values(site.social) },
+    "TechMatters is built by Simarjeet Singh Dua. Buy real full-stack projects with complete source code in React, Next.js, Node.js, MongoDB and AI.",
 };
 
 export default async function HomePage() {
@@ -37,10 +28,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd data={homeData} />
       <PortfolioIntro />
       <FeaturedProjects projects={projects} />
       <Hero projects={projects} total={total} />

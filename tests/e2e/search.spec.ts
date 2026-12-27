@@ -29,8 +29,27 @@ test("a project page tells search engines what is sold and for how much", async 
   expect(data).toMatchObject({ "@type": "Product", name: "PrepFlow", offers: { price: 5000, priceCurrency: "INR" } });
 });
 
-test("the homepage describes the site to search engines", async ({ page }) => {
-  await page.goto("/");
-  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
-  expect(data).toMatchObject({ "@type": "WebSite", name: "TechMatters" });
+test("the homepage and About page name the same founder to search engines", async ({ page, request }) => {
+  type Item = { "@type": string; "@id": string; [key: string]: unknown };
+  const items = async (path: string) => {
+    await page.goto(path);
+    const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+    return (type: string) => (data["@graph"] as Item[]).find((item) => item["@type"] === type)!;
+  };
+
+  const home = await items("/");
+  await expect(page).toHaveTitle(/TechMatters by Simarjeet Singh Dua/);
+  const person = home("Person");
+  expect(home("WebSite")).toMatchObject({ name: "TechMatters", publisher: { "@id": home("Organization")["@id"] } });
+  expect(home("Organization")).toMatchObject({ name: "TechMatters", founder: { "@id": person["@id"] } });
+  expect(person).toMatchObject({ name: "Simarjeet Singh Dua" });
+
+  const about = await items("/about");
+  expect(about("ProfilePage")).toMatchObject({ mainEntity: { "@id": person["@id"] } });
+  expect(about("Person")).toEqual(person);
+  // What search engines are told about the founder is also written on the page. The portrait is for them only.
+  await expect(page.getByText(person.description as string)).toBeVisible();
+  await expect(page.locator('img[src*="simarjeet-singh-dua"]')).toHaveCount(0);
+  const portrait = await request.get(new URL(person.image as string).pathname);
+  expect(portrait.headers()["content-type"]).toBe("image/jpeg");
 });

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/json-ld";
 import { ProjectOverview } from "@/components/projects/project-overview";
 import { priceLabel, technologyLabel } from "@/lib/labels";
 import { site, siteUrl } from "@/lib/site";
@@ -43,10 +44,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   if (!project) notFound();
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(project)).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd data={structuredData(project)} />
       <ProjectOverview project={project} />
     </>
   );
