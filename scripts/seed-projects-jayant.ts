@@ -148,7 +148,7 @@ export const jayantProjects: ProjectInput[] = [
       { name: "PORT", description: "Port for the API", example: "5000", required: false, file: "server/.env" },
       { name: "CORS_ORIGIN", description: "Address of the website", example: "http://localhost:5173", file: "server/.env" },
     ],
-    featured: false,
+    featured: true,
     published: true,
   },
   {
@@ -188,7 +188,7 @@ export const jayantProjects: ProjectInput[] = [
         note: "Runs on http://localhost:3000 and needs an internet connection.",
       },
     ],
-    featured: false,
+    featured: true,
     published: true,
   },
   {

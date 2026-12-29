@@ -53,9 +53,9 @@ describe("database", () => {
   });
 
   it("returns only published projects to the site, as plain data", async () => {
-    const { projects, total } = await findFeaturedProjects(6);
+    const { projects, total } = await findFeaturedProjects(8);
     expect(total).toBe(12);
-    expect(projects.map((p) => p.slug).sort()).toEqual(["bookflow-crm", "intervia", "prepflow", "student-auth-system", "worklance", "yoyo-ai-chatbot"]);
+    expect(projects.map((p) => p.slug).sort()).toEqual(["bookflow-crm", "drug-inventory", "intervia", "pokedex", "prepflow", "student-auth-system", "worklance", "yoyo-ai-chatbot"]);
     expect(await findPublishedProjects()).toHaveLength(12);
     expect(await findProjectDetails("expensex")).toBeNull();
     expect(projects.map((p) => p.slug)).not.toContain("expensex");

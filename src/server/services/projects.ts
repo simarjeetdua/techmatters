@@ -47,7 +47,7 @@ export async function findFeaturedProjects(limit: number) {
   return { projects: projects.map(toSummary), total };
 }
 
-export async function getFeaturedProjects(limit = 6) {
+export async function getFeaturedProjects(limit = 8) {
   "use cache";
   cacheLife("hours");
   cacheTag(PROJECTS_TAG);

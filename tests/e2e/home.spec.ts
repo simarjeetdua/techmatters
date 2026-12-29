@@ -18,7 +18,7 @@ test("shows every section, with published projects from the database only", asyn
     await expect(page.getByRole("heading", { level: 2, name })).toBeAttached();
 
   const featured = page.getByRole("region", { name: "Featured projects" });
-  await expect(featured.getByRole("article")).toHaveCount(6);
+  await expect(featured.getByRole("article")).toHaveCount(8);
   await expect(page.getByText("12 projects to explore")).toBeVisible();
   await expect(page.getByText("ExpenseX")).toHaveCount(0);
 });

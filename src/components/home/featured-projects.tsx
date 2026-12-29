@@ -9,6 +9,8 @@ import { Section } from "./section";
 
 export function FeaturedProjects({ projects }: { projects: ProjectSummary[] }) {
   if (projects.length === 0) return null;
+  // Five or eight cards would leave a gap in rows of three, so the first row holds two wider ones.
+  const wideStart = projects.length % 3 === 2 && projects.length > 2;
   return (
     <Section
       id="featured"
@@ -20,17 +22,19 @@ export function FeaturedProjects({ projects }: { projects: ProjectSummary[] }) {
         </Button>
       }
     >
-      {/* Four or five cards still fill every row instead of leaving one alone. */}
       <ul
         className={cn(
           "grid gap-5 sm:grid-cols-2",
-          projects.length === 5 ? "lg:grid-cols-6" : projects.length !== 4 && "lg:grid-cols-3",
+          wideStart ? "lg:grid-cols-6" : projects.length !== 4 && "lg:grid-cols-3",
         )}
       >
         {projects.map((project, index) => (
           <li
             key={project.slug}
-            className={cn(projects.length === 5 && (index < 2 ? "lg:col-span-3" : "sm:last:col-span-2 lg:last:col-span-2 lg:col-span-2"))}
+            className={cn(
+              wideStart && (index < 2 ? "lg:col-span-3" : "lg:col-span-2"),
+              projects.length === 5 && "sm:last:col-span-2",
+            )}
           >
             <Reveal index={index} className="h-full">
               {/* Phase 6 adds "Clone Project". */}
