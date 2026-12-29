@@ -1,4 +1,5 @@
 import type { ProjectInput } from "@/lib/validation/project";
+import { jayantProjects } from "./seed-projects-jayant";
 
 /**
  * Written from each repository's README, manifests and source layout on 2026-12-25.
@@ -481,4 +482,5 @@ export const seedProjects: ProjectInput[] = [
     featured: false,
     published: false,
   },
+  ...jayantProjects,
 ];

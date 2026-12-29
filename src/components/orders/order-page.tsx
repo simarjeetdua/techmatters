@@ -59,7 +59,7 @@ export function OrderPage({ order, payment, owner = false }: OrderPageProps) {
           <div className="max-w-xl space-y-4 text-lg leading-8 text-muted-foreground">
             <p>
               You reported {priceLabel(order.priceInr)} with UPI reference{" "}
-              <span className="font-mono text-foreground">{order.utr}</span>. Simarjeet checks each payment by hand, so this can
+              <span className="font-mono text-foreground">{order.utr}</span>. We check each payment by hand, so this can
               take a while.
             </p>
             <p>This page and your email will show the result. You do not need to pay again.</p>

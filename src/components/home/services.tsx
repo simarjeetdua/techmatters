@@ -1,5 +1,6 @@
 import { ArrowRightIcon, CheckIcon } from "lucide-react";
 import Link from "next/link";
+import { Fragment } from "react";
 import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { Section } from "./section";
@@ -16,7 +17,7 @@ const services = [
       "Dashboards that show what is happening",
     ],
     stack: "React, Node.js, Express, MongoDB",
-    proof: { title: "WorkLance", href: "/projects/worklance" },
+    proof: [{ title: "WorkLance", href: "/projects/worklance" }, { title: "Drug Inventory", href: "/projects/drug-inventory" }],
     diagram: <StackDiagram />,
   },
   {
@@ -27,8 +28,8 @@ const services = [
       "Live web search when a question needs it",
       "Memory of earlier conversations",
     ],
-    stack: "Mistral AI, LangChain, Tavily",
-    proof: { title: "Yoyo AI", href: "/projects/yoyo-ai-chatbot" },
+    stack: "Mistral AI, Google Gemini, LangChain",
+    proof: [{ title: "Yoyo AI", href: "/projects/yoyo-ai-chatbot" }, { title: "Intervia", href: "/projects/intervia" }],
     diagram: <LlmDiagram />,
   },
   {
@@ -40,7 +41,7 @@ const services = [
       "Useful facts remembered for next time",
     ],
     stack: "LangChain, Model Context Protocol",
-    proof: { title: "PrepFlow", href: "/projects/prepflow" },
+    proof: [{ title: "PrepFlow", href: "/projects/prepflow" }],
     diagram: <AgentDiagram />,
   },
   {
@@ -48,7 +49,7 @@ const services = [
     text: "A clear REST API for your website or mobile app, with accounts built in.",
     included: ["Hashed passwords and signed logins", "Routes that check who is asking", "Protective security headers"],
     stack: "Node.js, Express, JWT, bcrypt",
-    proof: { title: "Student Auth System", href: "/projects/student-auth-system" },
+    proof: [{ title: "Student Auth System", href: "/projects/student-auth-system" }],
     diagram: <ApiDiagram />,
   },
   {
@@ -60,7 +61,7 @@ const services = [
       "Support requests tracked alongside",
     ],
     stack: "Razorpay, Express, MongoDB",
-    proof: { title: "BookFlow CRM", href: "/projects/bookflow-crm" },
+    proof: [{ title: "BookFlow CRM", href: "/projects/bookflow-crm" }],
     diagram: <PaymentDiagram />,
   },
   {
@@ -68,7 +69,7 @@ const services = [
     text: "Your app packed into one container and put online, ready for people to use together.",
     included: ["One Docker image for the whole app", "Deployment on AWS or Vercel", "Live updates between users"],
     stack: "Docker, AWS, Socket.IO",
-    proof: { title: "Real-Time User Editor", href: "/projects/real-time-user-editor" },
+    proof: [{ title: "Real-Time User Editor", href: "/projects/real-time-user-editor" }],
     diagram: <CloudDiagram />,
   },
 ];
@@ -104,16 +105,23 @@ export function Services() {
                 <p>{stack}</p>
                 <p className="mt-1">
                   Seen in{" "}
-                  <Link
-                    href={proof.href}
-                    className="inline-flex items-center gap-1.5 text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-primary"
-                  >
-                    {proof.title}
-                    <ArrowRightIcon
-                      aria-hidden="true"
-                      className="size-3.5 transition-transform duration-300 ease-out-soft group-hover/service:translate-x-1"
-                    />
-                  </Link>
+                  {proof.map((project, position) => (
+                    <Fragment key={project.href}>
+                      {position > 0 && " and "}
+                      <Link
+                        href={project.href}
+                        className="inline-flex items-center gap-1.5 text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-primary"
+                      >
+                        {project.title}
+                        {position === proof.length - 1 && (
+                          <ArrowRightIcon
+                            aria-hidden="true"
+                            className="size-3.5 transition-transform duration-300 ease-out-soft group-hover/service:translate-x-1"
+                          />
+                        )}
+                      </Link>
+                    </Fragment>
+                  ))}
                 </p>
               </div>
             </Reveal>

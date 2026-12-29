@@ -4,6 +4,7 @@ import { JsonLd } from "@/components/json-ld";
 import { ProjectOverview } from "@/components/projects/project-overview";
 import { priceLabel, technologyLabel } from "@/lib/labels";
 import { site, siteUrl } from "@/lib/site";
+import { organization } from "@/lib/structured-data";
 import { getProjectDetails, getPublishedProjects } from "@/server/services/projects";
 import type { ProjectDetails } from "@/types/project";
 
@@ -60,8 +61,7 @@ function structuredData(project: ProjectDetails) {
     url,
     ...(project.screenshots.length > 0 && { image: project.screenshots.map((shot) => new URL(shot.url, siteUrl).href) }),
   };
-  if (!project.priceInr)
-    return { ...shared, "@type": "SoftwareSourceCode", author: { "@type": "Person", name: site.author } };
+  if (!project.priceInr) return { ...shared, "@type": "SoftwareSourceCode", publisher: organization };
   return {
     ...shared,
     "@type": "Product",
@@ -73,7 +73,7 @@ function structuredData(project: ProjectDetails) {
       price: project.priceInr,
       priceCurrency: "INR",
       availability: "https://schema.org/InStock",
-      seller: { "@type": "Person", name: site.author },
+      seller: organization,
     },
   };
 }

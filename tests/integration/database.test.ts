@@ -8,6 +8,7 @@ import { findFeaturedProjects, findProjectDetails, findPublishedProjects } from 
 import { createIndexes, seedDatabase } from "@/server/db/seed";
 import { seedIdeas } from "../../scripts/seed-ideas";
 import { seedProjects } from "../../scripts/seed-projects";
+import { jayantProjects } from "../../scripts/seed-projects-jayant";
 
 let server: MongoMemoryServer;
 
@@ -53,9 +54,9 @@ describe("database", () => {
 
   it("returns only published projects to the site, as plain data", async () => {
     const { projects, total } = await findFeaturedProjects(6);
-    expect(total).toBe(7);
-    expect(projects.map((p) => p.slug).sort()).toEqual(["bookflow-crm", "prepflow", "student-auth-system", "worklance", "yoyo-ai-chatbot"]);
-    expect(await findPublishedProjects()).toHaveLength(7);
+    expect(total).toBe(12);
+    expect(projects.map((p) => p.slug).sort()).toEqual(["bookflow-crm", "intervia", "prepflow", "student-auth-system", "worklance", "yoyo-ai-chatbot"]);
+    expect(await findPublishedProjects()).toHaveLength(12);
     expect(await findProjectDetails("expensex")).toBeNull();
     expect(projects.map((p) => p.slug)).not.toContain("expensex");
     expect(structuredClone(projects)).toEqual(projects);
@@ -65,12 +66,14 @@ describe("database", () => {
     expect((await findProjectIdeas()).map((i) => i.slug)).toEqual(seedIdeas.map((i) => i.slug));
   });
 
-  it("prices PrepFlow and Yoyo AI at 5000 and everything else at 1000 rupees", async () => {
-    for (const { slug, priceInr } of await findPublishedProjects()) expect(priceInr).toBe(["prepflow", "yoyo-ai-chatbot"].includes(slug) ? 5000 : 1000);
+  it("prices each project as agreed, and leaves Jayant's without one", async () => {
+    const unpriced = jayantProjects.map((project) => project.slug);
+    for (const { slug, priceInr } of await findPublishedProjects())
+      expect(priceInr, slug).toBe(unpriced.includes(slug) ? undefined : ["prepflow", "yoyo-ai-chatbot"].includes(slug) ? 5000 : 1000);
   });
 
-  it("never sends the repository of a project that is for sale", async () => {
-    for (const { slug, repo } of seedProjects.filter((p) => p.published)) {
+  it("never sends the repository of a project that is for sale, or whose source is not ready to share", async () => {
+    for (const { slug, repo } of seedProjects.filter((p) => p.published && (p.priceInr || p.sourceAvailable === false))) {
       const details = await findProjectDetails(slug);
       expect(details?.repositoryUrl).toBeUndefined();
       expect(JSON.stringify(details)).not.toContain("github.com");

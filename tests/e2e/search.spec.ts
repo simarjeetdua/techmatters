@@ -29,27 +29,42 @@ test("a project page tells search engines what is sold and for how much", async 
   expect(data).toMatchObject({ "@type": "Product", name: "PrepFlow", offers: { price: 5000, priceCurrency: "INR" } });
 });
 
-test("the homepage and About page name the same founder to search engines", async ({ page, request }) => {
-  type Item = { "@type": string; "@id": string; [key: string]: unknown };
-  const items = async (path: string) => {
-    await page.goto(path);
-    const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
-    return (type: string) => (data["@graph"] as Item[]).find((item) => item["@type"] === type)!;
-  };
+test("search engines are told about the startup, and about neither founder", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle(/^TechMatters: /);
+  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  const organization = data["@graph"].find((item: { "@type": string }) => item["@type"] === "Organization");
+  expect(organization).toMatchObject({ name: "TechMatters" });
 
-  const home = await items("/");
-  await expect(page).toHaveTitle(/TechMatters by Simarjeet Singh Dua/);
-  const person = home("Person");
-  expect(home("WebSite")).toMatchObject({ name: "TechMatters", publisher: { "@id": home("Organization")["@id"] } });
-  expect(home("Organization")).toMatchObject({ name: "TechMatters", founder: { "@id": person["@id"] } });
-  expect(person).toMatchObject({ name: "Simarjeet Singh Dua" });
+  for (const path of ["/", "/about", "/contact", "/projects/prepflow", "/projects/intervia", "/projects/student-auth-system"]) {
+    const html = await (await request.get(path)).text();
+    const forSearch = [
+      ...html.matchAll(/<title>[^<]*<\/title>|<meta [^>]+>|<script type="application\/ld\+json">[^<]*<\/script>/g),
+    ].join("\n");
+    expect(forSearch, path).toContain("TechMatters");
+    expect(forSearch, path).not.toMatch(/simarjeet|jayant/i);
+  }
+  expect((await request.get("/simarjeet-singh-dua.jpg")).status()).toBe(404);
+});
 
-  const about = await items("/about");
-  expect(about("ProfilePage")).toMatchObject({ mainEntity: { "@id": person["@id"] } });
-  expect(about("Person")).toEqual(person);
-  // What search engines are told about the founder is also written on the page. The portrait is for them only.
-  await expect(page.getByText(person.description as string)).toBeVisible();
-  await expect(page.locator('img[src*="simarjeet-singh-dua"]')).toHaveCount(0);
-  const portrait = await request.get(new URL(person.image as string).pathname);
-  expect(portrait.headers()["content-type"]).toBe("image/jpeg");
+test("the About page introduces both founders, with links to their work", async ({ page }) => {
+  await page.goto("/about");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Why TechMatters exists");
+  const founders = page.getByRole("region", { name: "Two developers, one startup" });
+  for (const [name, portfolio] of [
+    ["Simarjeet Singh Dua", "https://simarjeet-portfolio.vercel.app"],
+    ["Jayant Dhakad", "https://jayantdhakad.netlify.app"],
+  ] as const) {
+    await expect(founders.getByRole("heading", { level: 3, name })).toBeAttached();
+    await expect(founders.getByRole("link", { name: `Portfolio of ${name}` })).toHaveAttribute("href", portfolio);
+  }
+  await expect(page.locator("main img")).toHaveCount(0);
+});
+
+test("a project without a price links to its source and to the contact page, not to an order form", async ({ page }) => {
+  await page.goto("/projects/intervia");
+  await expect(page.getByText("A project by Jayant Dhakad")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ask about this project" })).toHaveAttribute("href", "/contact");
+  await expect(page.getByRole("link", { name: /^Source code/ })).toHaveAttribute("href", "https://github.com/SvAlpha/Intervia-application");
+  await expect(page.getByRole("link", { name: /^Buy/ })).toHaveCount(0);
 });

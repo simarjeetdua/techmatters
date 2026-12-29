@@ -101,7 +101,8 @@ An item is ticked only after it has been tested.
 ## Phase 10: SEO
 - [x] Unique metadata and canonical URLs
 - [x] Open Graph and Twitter images
-- [x] Structured data, naming the founder the same way on every page
+- [x] Structured data about TechMatters as an organisation, without naming a founder
+- [x] About page with both founders, and projects from both
 - [x] Sitemap and robots.txt
 - [ ] Resources section with real guides
 - [ ] Search Console verification tag and guide

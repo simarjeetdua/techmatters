@@ -38,6 +38,8 @@ export interface IdeaSummary {
 
 export interface ProjectDetails extends ProjectSummary {
   fullDescription: string;
+  /** The founder whose project it is. */
+  founder?: string;
   objectives: string[];
   walkthrough: { title: string; text: string }[];
   apiEndpoints: ApiEndpoint[];

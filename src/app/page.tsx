@@ -18,9 +18,9 @@ import { getProjectIdeas } from "@/server/services/ideas";
 import { getFeaturedProjects } from "@/server/services/projects";
 
 export const metadata: Metadata = {
-  title: { absolute: "TechMatters by Simarjeet Singh Dua: full-stack projects" },
+  title: { absolute: "TechMatters: buy full-stack projects with source code" },
   description:
-    "TechMatters is built by Simarjeet Singh Dua. Buy real full-stack projects with complete source code in React, Next.js, Node.js, MongoDB and AI.",
+    "Buy real full-stack projects with complete source code in React, Next.js, Node.js, MongoDB and AI, or have our two-developer team build one for you.",
 };
 
 export default async function HomePage() {

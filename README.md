@@ -12,7 +12,7 @@ the order until the code arrives.
 - **Order tracking** with a dated history, from order placed to completed
 - **Admin area** at `/admin` for the owner, and for people only the owner can approve: confirm payments and deliver code, read contact messages, and change
   each project's price and visibility
-- **Services** section, a founder profile, a sitemap, structured data and link previews for search engines
+- **Services** section, a page about the two founders, a sitemap, structured data and link previews for search engines
 - **Emails** to the buyer and the owner at each step
 - **Sign-in** with Clerk: projects and prices are public; buying, and seeing how a project is built, needs a free account
 - **Project ideas** to browse, and a contact form
@@ -125,4 +125,4 @@ Component previews are at http://localhost:3000/design while `npm run dev` is ru
 
 ## Licence
 
-Private. All rights reserved by Simarjeet Singh Dua.
+Private. All rights reserved by Simarjeet Singh Dua and Jayant Dhakad. Each project belongs to the founder who made it.

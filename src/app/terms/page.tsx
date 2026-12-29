@@ -32,11 +32,11 @@ const sections = [
     body: (
       <>
         <p>
-          Prices are in Indian rupees. Placing an order does not commit you to pay. You pay the author directly from your own
-          UPI app, and the source code is sent after the author confirms that the payment arrived.
+          Prices are in Indian rupees. Placing an order does not commit you to pay. You pay us directly from your own UPI
+          app, and the source code is sent after we confirm that the payment arrived.
         </p>
         <p>
-          Refunds and what you may do with the code are agreed with the author. <Link href="/contact">Ask</Link> and get the
+          Refunds and what you may do with the code are agreed with us. <Link href="/contact">Ask</Link> and get the
           answer in writing before you pay.
         </p>
       </>
@@ -62,5 +62,5 @@ const sections = [
 ];
 
 export default function TermsPage() {
-  return <LegalPage title="Terms and Conditions" updated="25 December 2026" sections={sections} />;
+  return <LegalPage title="Terms and Conditions" updated="30 December 2026" sections={sections} />;
 }

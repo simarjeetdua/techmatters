@@ -6,7 +6,7 @@ const questions = [
   {
     question: "Where can I buy full-stack projects with source code?",
     answer:
-      "Here. Pick a React, Next.js, Node.js, MongoDB or AI project, look at its screens and features, and place an order from its page. You buy directly from the developer who sells it.",
+      "Here. Pick a React, Next.js, Node.js, MongoDB or AI project, look at its screens and features, and place an order from its page. You buy directly from the two developers who run TechMatters.",
   },
   {
     question: "What do I get when I buy a project?",
@@ -16,7 +16,7 @@ const questions = [
   {
     question: "How do I pay, and when does the code arrive?",
     answer:
-      "Pay by UPI, with a QR code or an app such as PhonePe, Google Pay or Paytm. The developer checks each payment by hand and then sends the code. You can follow every step on your order page.",
+      "Pay by UPI, with a QR code or an app such as PhonePe, Google Pay or Paytm. We check each payment by hand and then send the code. You can follow every step on your order page.",
   },
   {
     question: "Can I look at a project before paying?",
@@ -26,7 +26,7 @@ const questions = [
   {
     question: "Can I use a project in my own work or ask for changes?",
     answer:
-      "Ask first. What you may do with the code, refunds and custom changes are agreed with the developer, in writing, before you pay.",
+      "Ask first. What you may do with the code, refunds and custom changes are agreed with us, in writing, before you pay.",
   },
 ];
 

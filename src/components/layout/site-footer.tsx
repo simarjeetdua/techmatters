@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { ExternalLink } from "@/components/external-link";
 import { mainNavigation } from "@/lib/navigation";
+import { founders } from "@/lib/founders";
 import { site } from "@/lib/site";
 import { Logo } from "./logo";
 
 const linkStyle = "rounded-sm py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground";
 const socialLinks = [
-  { label: "GitHub", href: site.social.github },
-  { label: "LinkedIn", href: site.social.linkedin },
-  { label: "Instagram", href: site.social.instagram },
+  ...founders.map(({ name, links }) => ({ label: `${name.split(" ")[0]}'s portfolio`, href: links[0]!.href })),
+  { label: "Instagram", href: site.instagram },
 ];
 
 export function SiteFooter() {
@@ -33,7 +33,8 @@ export function SiteFooter() {
             ))}
           </ul>
         </nav>
-        <div>
+        {/* The founders are named on the page, and left out of search results. */}
+        <div data-nosnippet="">
           <h2 className="text-sm font-medium">Connect</h2>
           <ul className="mt-3">
             {socialLinks.map((item) => (
@@ -49,9 +50,9 @@ export function SiteFooter() {
       <div className="border-t">
         <div className="container-page flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-5 text-sm text-muted-foreground">
           <p>
-            {site.name} is built by{" "}
+            {site.name} is run by{" "}
             <Link href="/about" className="rounded-sm text-foreground underline underline-offset-4">
-              {site.author}
+              two developers
             </Link>
           </p>
           <ul className="flex gap-6">

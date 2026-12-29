@@ -45,7 +45,7 @@ async function emailBuyer(order: OrderRecord, subject: string, lines: string[], 
     to: order.email,
     replyTo: ownerEmail(),
     subject: `${subject} (${order.reference})`,
-    text: ["Hello,", ...lines, `Your order: ${pageLink(`/orders/${order.reference}`)}`, "Simarjeet Singh Dua\nTechMatters"].join("\n\n"),
+    text: ["Hello,", ...lines, `Your order: ${pageLink(`/orders/${order.reference}`)}`, "The TechMatters team"].join("\n\n"),
   });
   await Order.updateOne({ _id: order._id }, { buyerEmailed });
 }

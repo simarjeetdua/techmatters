@@ -116,6 +116,11 @@ function Opening({ project, cover, phone }: OpeningProps) {
                   <Link href={`/projects/${project.slug}/buy`}>Buy this project</Link>
                 </Button>
               )}
+              {!project.priceInr && (
+                <Button asChild size="lg">
+                  <Link href="/contact">Ask about this project</Link>
+                </Button>
+              )}
               {project.liveUrl && (
                 <Button asChild size="lg" variant="outline">
                   <ExternalLink href={project.liveUrl}>Live demo</ExternalLink>
@@ -132,6 +137,7 @@ function Opening({ project, cover, phone }: OpeningProps) {
         <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
           <p className="text-sm text-muted-foreground">
             {categoryLabels[project.category]}, {difficultyLabels[project.difficulty].toLowerCase()}
+            {project.founder && <span data-nosnippet="">. A project by {project.founder}</span>}
           </p>
           <ul aria-label="Technologies" className="flex flex-wrap gap-1.5">
             {project.technologies.map((technology, index) => (

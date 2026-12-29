@@ -1,53 +1,44 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DeveloperProfile } from "@/components/about/developer-profile";
-import { JsonLd } from "@/components/json-ld";
+import { Founders } from "@/components/about/founders";
 import { Button } from "@/components/ui/button";
-import { developer } from "@/lib/developer";
-import { site } from "@/lib/site";
-import { profileData } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
-  title: "Simarjeet Singh Dua, founder and developer",
-  description: developer.summary,
-  openGraph: {
-    type: "profile",
-    firstName: "Simarjeet Singh",
-    lastName: "Dua",
-    siteName: site.name,
-    locale: "en_IN",
-    url: "./",
-    images: [{ url: developer.portrait.src, width: 460, height: 460, alt: developer.portrait.alt }],
-  },
-  twitter: { card: "summary" },
+  title: "Why TechMatters exists",
+  description:
+    "TechMatters is a two-person startup in Indore, India. We sell complete software projects with their source code and setup steps, and build new ones to order.",
 };
 
 export default function AboutPage() {
   return (
     <>
-      <JsonLd data={profileData} />
-      <DeveloperProfile as="h1" />
-      <section aria-labelledby="about-techmatters" className="border-t">
-        <div className="container-page grid gap-6 py-16 sm:py-24 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
-          <h2 id="about-techmatters" className="text-3xl font-semibold tracking-tight">
-            Why TechMatters exists
-          </h2>
-          <div className="max-w-2xl space-y-5 leading-8 text-muted-foreground">
-            <p>{developer.summary}</p>
-            <p>
-              A repository link assumes you already know Git, which folder to open, which commands to run and which
-              settings are missing. Many people who would learn from a project never get past that point.
-            </p>
-            <p>
-              TechMatters puts the project first. You see what it does and what it looks like, then choose how to get the
-              code, with the setup steps written out.
-            </p>
-            <Button asChild size="lg" className="mt-2">
-              <Link href="/projects">Explore Projects</Link>
-            </Button>
-          </div>
+      <section aria-labelledby="about-title" className="container-page py-16 sm:py-24">
+        <h1
+          id="about-title"
+          className="max-w-4xl text-[clamp(2.75rem,7vw,5.25rem)] leading-[0.98] font-semibold tracking-[-0.045em] text-balance"
+        >
+          Why TechMatters exists
+        </h1>
+        <div className="mt-8 max-w-2xl space-y-5 text-lg leading-8 text-pretty text-muted-foreground">
+          <p>
+            A repository link assumes you already know Git, which folder to open, which commands to run and which settings are
+            missing. Many people who would learn from a project never get past that point.
+          </p>
+          <p>
+            TechMatters puts the project first. You see what it does and what it looks like, then choose how to get the code,
+            with the setup steps written out. If the project you need does not exist yet, we build it.
+          </p>
+        </div>
+        <div className="mt-9 flex flex-wrap gap-3">
+          <Button asChild size="lg">
+            <Link href="/projects">Explore Projects</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link href="/contact">Request a service</Link>
+          </Button>
         </div>
       </section>
+      <Founders />
     </>
   );
 }

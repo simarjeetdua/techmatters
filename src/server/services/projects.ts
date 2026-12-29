@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { founderByGitHub } from "@/lib/founders";
 import { repositoryUrl } from "@/lib/repo-access/repository";
 import { connectToDatabase } from "@/server/db/connection";
 import { Project } from "@/server/db/models";
@@ -71,8 +72,10 @@ export async function findProjectDetails(slug: string): Promise<ProjectDetails |
     { layer: "Backend" as const, text: project.backendDetails },
     { layer: "Database" as const, text: project.databaseDetails },
   ];
+  const founder = founderByGitHub(project.repo.owner)?.name;
   return {
     ...toSummary(project),
+    ...(founder && { founder }),
     fullDescription: project.fullDescription,
     objectives: [...(project.objectives ?? [])],
     walkthrough: (project.walkthrough ?? []).map(({ title, text }) => ({ title, text })),

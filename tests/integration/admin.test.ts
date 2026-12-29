@@ -37,8 +37,8 @@ describe("admin", () => {
       awaitingPayment: 1,
       sold: 2,
       receivedInr: 6000,
-      published: 7,
-      projects: 8,
+      published: seedProjects.filter((project) => project.published).length,
+      projects: seedProjects.length,
     });
   });
 

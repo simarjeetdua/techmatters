@@ -1,1 +1,1 @@
-TechMatters homepage: Explore. Suggest. Buy. Real full-stack projects with the complete source code.
+TechMatters homepage: Explore. Suggest. Buy. Software that already works, with every line of its source code.
